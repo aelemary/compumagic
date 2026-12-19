@@ -11,6 +11,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/m/styles.css" />
+    <link rel="stylesheet" href="/gpu-offer.css" />
   </head>
   <body>
     <header class="mobile-header">
@@ -43,18 +44,26 @@
     </header>
 
     <main>
-      <section class="top-banner" aria-label="Promotional banner">
-        <video
-          autoplay
-          loop
-          muted
-          playsinline
-          poster="/data/banner-top.png"
-          width="1110"
-          height="448"
-        >
-          <source src="/data/banner-top.mp4" type="video/mp4" />
-        </video>
+      <section class="top-banner gpu-offer" aria-labelledby="gpu-offer-title">
+        <div class="gpu-offer-content">
+          <div class="gpu-offer-kicker">ASUS GeForce RTX</div>
+          <h2 id="gpu-offer-title">10 GPU Bundle Offer</h2>
+          <p class="gpu-offer-terms">To purchase this GPU bundle, you must also buy <strong>any 25 DDR4 RAM modules + any 25 DDR5 RAM modules</strong>.</p>
+          <table class="gpu-offer-table" aria-label="GPU bundle quantities and unit prices">
+            <thead>
+              <tr><th scope="col">Graphics card</th><th scope="col">Qty</th><th scope="col">Unit price</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">ASUS Dual RTX 3050 6GB OC</th><td>3</td><td>14,800</td></tr>
+              <tr><th scope="row">ASUS Dual RTX 3060 V2 OC 12GB</th><td>2</td><td>25,200</td></tr>
+              <tr><th scope="row">ASUS Dual RTX 5050 8GB GDDR6 OC</th><td>2</td><td>24,500</td></tr>
+              <tr><th scope="row">ASUS Prime RTX 5060 8GB GDDR7 OC</th><td>1</td><td>29,800</td></tr>
+              <tr><th scope="row">ASUS Dual RTX 5060 Ti 8GB GDDR7 OC</th><td>1</td><td>30,800</td></tr>
+              <tr><th scope="row">ASUS Dual RTX 5070 12GB GDDR7 OC</th><td>1</td><td>45,800</td></tr>
+            </tbody>
+          </table>
+          <a class="gpu-offer-link" href="/m/contact.html">Enquire about this offer <span aria-hidden="true">→</span></a>
+        </div>
       </section>
 
       <form id="mobile-search" class="filters-form mobile-search" role="search">
