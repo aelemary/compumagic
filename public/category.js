@@ -1,250 +1,140 @@
-const API_BASE = "/api";
-const state = {
-  products: [],
-  companies: [],
-  initialType: "",
-};
+import { matches } from "./catalog/data.js";
+import { action, breadcrumbs, empty, escape, icon, lists, partNumber, photo, productUrl } from "./catalog/ui.js";
 
-async function fetchJSON(url, options = {}) {
-  const res = await fetch(url, { credentials: "include", ...options });
-  if (!res.ok) {
-    const text = await res.text();
-    let message = text;
-    try {
-      const data = JSON.parse(text);
-      if (data && data.error) message = data.error;
-    } catch (error) {
-      // ignore parse errors
-    }
-    throw new Error(message || `Request failed with status ${res.status}`);
+const params = new URLSearchParams(location.search);
+const get = key => (params.get(key) || "").trim();
+const pageSize = 20;
+const sortOptions = [["", "Sort by"], ["name", "Name A–Z"], ["reverse", "Name Z–A"], ["part", "Part number"], ["brand", "Brand"]];
+
+function options(items, selected) {
+  return items.map(([key, label]) => `<option value="${escape(key)}" ${key === selected ? "selected" : ""}>${escape(label)}</option>`).join("");
+}
+
+function filters(products, categories, type) {
+  const brands = [...new Set(products.map(p => p.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const types = categories.filter(c => products.some(p => p.type === c.type));
+  return `<form id="filters" action="/category.html" hidden>
+    ${get("list") === "saved" ? '<input type="hidden" name="list" value="saved">' : ""}
+    <input type="hidden" name="search" value="${escape(get("search"))}">
+    <input type="hidden" name="sort" value="${escape(get("sort"))}">
+    <label>Category<select name="type"><option value="">All categories</option>${options(types.map(c => [c.type, c.label]), type)}</select></label>
+    <label>Brand<select name="brand"><option value="">All brands</option>${options(brands.map(b => [b, b]), get("brand"))}</select></label>
+    ${[["cpu", "Processor"], ["gpu", "Graphics"], ["ram", "Memory"], ["storage", "Storage"]].map(([key, label]) =>
+      `<label>${label}<input type="search" name="${key}" value="${escape(get(key))}"></label>`).join("")}
+    <button class="primary">Apply filters</button>
+  </form>`;
+}
+
+export function productRow(p) {
+  return `<tr>
+    <td><a class="item" href="${productUrl(p)}"><span class="thumb">${photo(p)}</span>
+      <span><strong>${escape(p.name)}</strong><small>${escape(window.getCatalogCategory(p.type).singular)}</small></span></a></td>
+    <td><span class="mobile-label">Part number </span>${partNumber(p)}</td>
+    <td class="summary">${escape(p.summary || (p.name !== p.title ? p.title : "—"))}</td>
+    <td><div class="actions">${action(p, "compare")}${action(p, "saved")}</div></td>
+  </tr>`;
+}
+
+export function productTable(products) {
+  return `<table class="products"><thead><tr><th>Product</th><th>Part number</th><th>Key specifications</th>
+    <th aria-label="Actions"></th></tr></thead><tbody>${products.map(productRow).join("")}</tbody></table>`;
+}
+
+function urlWith(changes) {
+  const query = new URLSearchParams(params);
+  query.delete("page");
+  for (const [key, value] of Object.entries(changes)) {
+    if (value) query.set(key, value);
+    else query.delete(key);
   }
-  return res.json();
+  return "/category.html?" + query;
 }
 
-function escapeHtml(value = "") {
-  return String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+function pagination(page, total) {
+  const last = Math.ceil(total / pageSize);
+  if (last <= 1) return "";
+  return `<nav class="pages" aria-label="Pages">
+    ${page > 1 ? `<a class="button" href="${urlWith({ page: page - 1 })}">Previous</a>` : ""}
+    Page ${page} of ${last}
+    ${page < last ? `<a class="button" href="${urlWith({ page: page + 1 })}">Next ${icon("arrow")}</a>` : ""}
+  </nav>`;
 }
 
-function setYear() {
-  const yearEl = document.getElementById("year");
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
+const fieldNames = { cpu: "Processor", gpu: "Graphics", ram: "Memory", storage: "Storage" };
+function specMatch(product, key) {
+  const field = product.fields.find(([name]) => name.toLowerCase() === fieldNames[key].toLowerCase());
+  const value = field?.[1] || product[key] || product.search;
+  return String(value).toLowerCase().replace(/\s/g, "").includes(get(key).toLowerCase().replace(/\s/g, ""));
 }
 
-function setupHeaderSearch() {
-  const form = document.getElementById("header-search");
-  if (!form) return;
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const search = new FormData(form).get("search") || "";
-    const url = new URL("/category.html", window.location.origin);
-    if (String(search).trim()) url.searchParams.set("search", String(search).trim());
-    window.location.href = url.toString();
-  });
-}
-
-function getProductText(product) {
-  return [
-    product.title,
-    product.shortName,
-    product.description,
-    product.company?.name,
-    product.type,
-    product.cpu,
-    product.gpu,
-    product.ram,
-    product.storage,
-    product.display,
-    ...Object.values(product.specs || {}),
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-}
-
-function includesText(value, search) {
-  if (!search) return true;
-  return String(value || "").toLowerCase().includes(search);
-}
-
-function productImage(product) {
-  const category = window.getCatalogCategory(product.type);
-  const image =
-    product.images?.[0] ||
-    window.catalogPlaceholder(category.label);
-  return window.catalogImageUrl(image, { width: 420, height: 315, quality: 64 });
-}
-
-function createProductCard(product) {
-  const card = document.createElement("article");
-  card.className = "product-card";
-  const category = window.getCatalogCategory(product.type);
-  const brandLabel = product.company?.name || "Unassigned";
-  const image = productImage(product);
-  const summary = window.catalogSummary(product);
-  const price = product.price ? `<div class="price-note">${Number(product.price).toLocaleString()}</div>` : "";
-  card.innerHTML = `
-    <div class="product-media">
-      <img src="${escapeHtml(image)}" alt="${escapeHtml(product.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+export function renderCatalog(root, products, categories, home) {
+  const saved = get("list") === "saved";
+  const type = get("type") === "hdd" ? "storage" : get("type");
+  const category = categories.find(c => c.type === type);
+  const sort = get("sort");
+  const query = get("search");
+  const heading = saved ? "Saved products" : query ? "Search results" : category?.label || get("brand") || "All products";
+  const fields = Object.keys(fieldNames).filter(key => get(key));
+  const filtered = products.filter(p => (!saved || lists.saved.includes(p.id)) && (!type || p.type === type) &&
+    (!get("brand") || p.brand === get("brand")) && matches(p, query) && fields.every(key => specMatch(p, key)));
+  const byName = (a, b) => a.name.localeCompare(b.name, "en", { numeric: true });
+  if (sort === "name") filtered.sort(byName);
+  else if (sort === "reverse") filtered.sort((a, b) => byName(b, a));
+  else if (sort === "brand") filtered.sort((a, b) => a.brand.localeCompare(b.brand) || byName(a, b));
+  else if (sort === "part") filtered.sort((a, b) => Number(!a.part) - Number(!b.part) || a.part.localeCompare(b.part));
+  else {
+    const order = categories.map(c => c.type);
+    filtered.sort((a, b) => Number(!a.part) - Number(!b.part) || order.indexOf(a.type) - order.indexOf(b.type));
+  }
+  const page = Math.max(1, Math.min(parseInt(get("page"), 10) || 1, Math.ceil(filtered.length / pageSize)));
+  const slice = filtered.slice((page - 1) * pageSize, page * pageSize);
+  const chips = [["search", query], ["type", category?.label], ["brand", get("brand")],
+    ...fields.map(key => [key, fieldNames[key] + " " + get(key)])].filter(([, value]) => value);
+  const h = home ? "h2" : "h1";
+  if (!home) document.title = heading + " | Compu Magic";
+  root.innerHTML = `
+    ${home ? "" : breadcrumbs(heading)}
+    <div class="heading products-heading">
+      <div class="title"><${h}>${escape(heading)}</${h}><span class="count">(${filtered.length} product${filtered.length === 1 ? "" : "s"})</span></div>
+      <div class="controls">
+        <button class="button" id="filter-toggle" aria-expanded="false" aria-controls="filters">${icon("filter")} Filters</button>
+        <label class="sort"><select aria-label="Sort by">${options(sortOptions, sort)}</select>${icon("down")}</label>
+      </div>
     </div>
-    <div class="product-body">
-      <span class="badge">${escapeHtml(brandLabel)} • ${escapeHtml(category.singular)}</span>
-      <h3 class="product-title">${escapeHtml(product.title)}</h3>
-      ${summary ? `<p class="product-summary">${escapeHtml(summary)}</p>` : ""}
-      ${price}
-    </div>
-  `;
-  card.addEventListener("click", () => {
-    window.location.href = `/product.html?id=${encodeURIComponent(product.id)}`;
-  });
-  return card;
+    ${chips.length ? `<div class="chips">${chips.map(([key, label]) => `<a href="${urlWith({ [key]: "" })}"
+      aria-label="Remove ${escape(label)}">${escape(label)}${icon("close")}</a>`).join("")}</div>` : ""}
+    ${filters(products, categories, type)}
+    ${slice.length ? productTable(slice) + pagination(page, filtered.length) :
+      saved && !lists.saved.length ? empty("No saved products yet", "Use the bookmark on a product to save it on this device.") :
+      empty("No products found", "Try a different model or part number, or remove a filter.")}`;
+  const panel = root.querySelector("#filters");
+  const toggle = root.querySelector("#filter-toggle");
+  toggle.onclick = () => {
+    panel.hidden = !panel.hidden;
+    toggle.setAttribute("aria-expanded", String(!panel.hidden));
+  };
+  panel.onformdata = event => {
+    for (const [key, value] of [...event.formData]) if (!value.trim()) event.formData.delete(key);
+  };
+  root.querySelector(".sort select").onchange = event => location.assign(urlWith({ sort: event.target.value }));
 }
 
-function populateCategorySelect() {
-  const select = document.getElementById("filter-category");
-  if (!select) return;
-  const current = select.value;
-  (window.CATALOG_CATEGORIES || []).forEach((category) => {
-    const option = document.createElement("option");
-    option.value = category.type;
-    option.textContent = category.label;
-    select.appendChild(option);
-  });
-  if (current) select.value = current;
-}
-
-function populateCompanySelect() {
-  const select = document.getElementById("filter-company");
-  if (!select) return;
-  const current = select.value;
-  state.companies.forEach((company) => {
-    const option = document.createElement("option");
-    option.value = company.id;
-    option.textContent = company.name;
-    select.appendChild(option);
-  });
-  if (current) select.value = current;
-}
-
-function readFilters() {
-  const form = document.getElementById("category-filter-form");
-  const data = form ? Object.fromEntries(new FormData(form).entries()) : {};
-  return Object.fromEntries(
-    Object.entries(data).map(([key, value]) => [key, typeof value === "string" ? value.trim() : value])
-  );
-}
-
-function filterProducts(products, filters) {
-  const search = (filters.search || "").toLowerCase();
-  const min = filters.priceMin ? Number(filters.priceMin) : null;
-  const max = filters.priceMax ? Number(filters.priceMax) : null;
-  return products.filter((product) => {
-    const type = window.getCatalogCategory(product.type).type;
-    if (filters.category && type !== filters.category) return false;
-    if (filters.companyId && product.companyId !== filters.companyId) return false;
-    if (search && !getProductText(product).includes(search)) return false;
-    if (min != null && Number(product.price || 0) < min) return false;
-    if (max != null && Number(product.price || 0) > max) return false;
-    if (!includesText(product.cpu || product.specs?.cpu || product.description, filters.cpu?.toLowerCase())) return false;
-    if (!includesText(product.gpu || product.specs?.gpu || product.description, filters.gpu?.toLowerCase())) return false;
-    if (!includesText(product.ram || product.specs?.ram || product.description, filters.ram?.toLowerCase())) return false;
-    if (!includesText(product.storage || product.specs?.storage || product.specs?.capacity || product.description, filters.storage?.toLowerCase())) return false;
-    return true;
-  });
-}
-
-function updateHead(filters, count) {
-  const title = document.getElementById("category-title");
-  const subtitle = document.getElementById("category-subtitle");
-  const resultCount = document.getElementById("result-count");
-  const resultContext = document.getElementById("result-context");
-  const category = filters.category ? window.getCatalogCategory(filters.category) : null;
-  if (title) title.textContent = category ? category.label : "Catalog Results";
-  if (subtitle) {
-    subtitle.textContent = category
-      ? `Browse ${category.label.toLowerCase()} with brand, price, and spec filters.`
-      : "Browse all products with brand, price, and spec filters.";
+export function renderComparison(root, products) {
+  document.title = "Compare products | Compu Magic";
+  const items = lists.compare.map(id => products.find(p => p.id === id)).filter(Boolean);
+  const specs = new Map();
+  for (const p of items) for (const [name, value] of p.fields) {
+    const key = name.toLowerCase();
+    if (!specs.has(key)) specs.set(key, { name, values: new Map() });
+    specs.get(key).values.set(p.id, value);
   }
-  if (resultCount) resultCount.textContent = `${count} product${count === 1 ? "" : "s"}`;
-  if (resultContext) {
-    resultContext.textContent = filters.search ? `Search: "${filters.search}"` : "";
-  }
-  document.title = `Compu Magic | ${category ? category.label : "Catalog Results"}`;
+  root.innerHTML = `${breadcrumbs("Compare products")}
+    <div class="heading"><h1>Compare products</h1>${items.length ? `<button class="button" onclick="window.print()">${icon("print")} Print</button>` : ""}</div>
+    ${!items.length ? empty("No products selected", "Select the compare icon on up to four products to review them side by side.") :
+      `<div class="comparison" tabindex="0"><table><thead><tr><th><a href="/category.html">Browse catalog</a></th>
+        ${items.map(p => `<th><a href="${productUrl(p)}"><div class="thumb">${photo(p)}</div>${escape(p.name)}</a>
+        <button class="remove" data-toggle="compare" data-id="${escape(p.id)}">Remove</button></th>`).join("")}</tr></thead>
+        <tbody><tr><th>Part number</th>${items.map(p => `<td>${partNumber(p)}</td>`).join("")}</tr>
+        ${Array.from(specs.values(), ({ name, values }) => `<tr><th>${escape(name)}</th>${items.map(p =>
+          `<td>${escape(values.get(p.id) || "—")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}`;
 }
-
-function renderProducts() {
-  const results = document.getElementById("category-results");
-  const empty = document.getElementById("category-empty");
-  if (!results) return;
-  const filters = readFilters();
-  const filtered = filterProducts(state.products, filters);
-  results.innerHTML = "";
-  if (!filtered.length) {
-    if (empty) empty.hidden = false;
-  } else {
-    if (empty) empty.hidden = true;
-    const fragment = document.createDocumentFragment();
-    filtered.forEach((product) => fragment.appendChild(createProductCard(product)));
-    results.appendChild(fragment);
-  }
-  updateHead(filters, filtered.length);
-}
-
-function applyInitialParams() {
-  const params = new URLSearchParams(window.location.search);
-  const type = params.get("type") || "";
-  const search = params.get("search") || "";
-  const categoryInput = document.getElementById("filter-category");
-  const searchInput = document.getElementById("filter-search");
-  const headerInput = document.querySelector("#header-search input[name='search']");
-  if (categoryInput && type) {
-    state.initialType = window.getCatalogCategory(type).type;
-    categoryInput.value = state.initialType;
-  }
-  if (searchInput && search) searchInput.value = search;
-  if (headerInput && search) headerInput.value = search;
-}
-
-async function init() {
-  setYear();
-  setupHeaderSearch();
-  populateCategorySelect();
-  applyInitialParams();
-  const form = document.getElementById("category-filter-form");
-  const resetButton = document.getElementById("filter-reset");
-  try {
-    const [products, companies] = await Promise.all([
-      fetchJSON(`${API_BASE}/products`),
-      fetchJSON(`${API_BASE}/companies`).catch(() => []),
-    ]);
-    state.products = products || [];
-    state.companies = companies || [];
-    populateCompanySelect();
-    renderProducts();
-  } catch (error) {
-    console.error(error);
-    const status = document.getElementById("category-status");
-    if (status) status.innerHTML = `<div class="toast error">Could not load catalog data.</div>`;
-  }
-  if (form) {
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      renderProducts();
-    });
-  }
-  if (resetButton && form) {
-    resetButton.addEventListener("click", () => {
-      form.reset();
-      if (state.initialType) {
-        const select = document.getElementById("filter-category");
-        if (select) select.value = state.initialType;
-      }
-      renderProducts();
-    });
-  }
-}
-
-document.addEventListener("DOMContentLoaded", init);

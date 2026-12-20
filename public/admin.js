@@ -8,6 +8,13 @@ const state = {
 };
 let bootstrapped = false;
 let editingProductId = null;
+let originalListing = "";
+
+function listingWithoutPartNumber(form) {
+  const values = new FormData(form);
+  values.delete("partNumber");
+  return JSON.stringify([...values]);
+}
 const statusTimers = new Map();
 const MAX_UPLOAD_SIZE = 5 * 1024 * 1024;
 const CATEGORY_LABELS = {
@@ -198,6 +205,7 @@ function resetProductForm() {
     idInput.value = "";
   }
   editingProductId = null;
+  originalListing = "";
   const submitButton = form.querySelector("button[type='submit']");
   if (submitButton) {
     submitButton.textContent = "Publish Listing";
@@ -234,6 +242,7 @@ function startEditingProduct(productId) {
   form.querySelector('input[name="title"]').value = product.title || "";
   const shortNameInput = form.querySelector('input[name="shortName"]');
   if (shortNameInput) shortNameInput.value = product.shortName || "";
+  form.elements.partNumber.value = product.partNumber || "";
   form.querySelector('input[name="gpu"]').value = product.gpu || "";
   form.querySelector('input[name="cpu"]').value = product.cpu || "";
   form.querySelector('input[name="ram"]').value = product.ram || "";
@@ -257,6 +266,7 @@ function startEditingProduct(productId) {
   if (cancelButton) cancelButton.hidden = false;
   showStatus("product-status", `Editing ${product.title}`);
   toggleCategoryFields(product.type || "");
+  originalListing = listingWithoutPartNumber(form);
   form.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -325,21 +335,26 @@ function renderCompanyList() {
 function renderCatalog() {
   const tbody = document.getElementById("catalog-body");
   if (!tbody) return;
+  const search = document.getElementById("catalog-search").value.trim().toLowerCase();
+  const missing = document.getElementById("missing-part").checked;
+  const matches = state.products.filter(product =>
+    (!missing || !product.partNumber) &&
+    [product.title, product.shortName, product.partNumber].some(value => (value || "").toLowerCase().includes(search))
+  );
   tbody.innerHTML = "";
-  if (!state.products.length) {
+  if (!matches.length) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
     cell.colSpan = 3;
     cell.style.textAlign = "center";
     cell.style.color = "var(--muted)";
-    cell.textContent = "No listings published yet.";
+    cell.textContent = state.products.length ? "No matching listings." : "No listings published yet.";
     row.appendChild(cell);
     tbody.appendChild(row);
     return;
   }
   const fragment = document.createDocumentFragment();
-  state.products
-    .slice()
+  matches
     .sort((a, b) => a.title.localeCompare(b.title))
     .forEach((product) => {
       const company = state.companies.find((item) => item.id === product.companyId);
@@ -362,6 +377,12 @@ function renderCatalog() {
         <button class="link-button" data-delete-product="${product.id}">Remove</button>
       </td>
     `;
+      if (product.partNumber) {
+        const part = document.createElement("div");
+        part.className = "field-hint";
+        part.textContent = "Part number: " + product.partNumber;
+        row.cells[0].append(part);
+      }
       fragment.appendChild(row);
     });
   tbody.appendChild(fragment);
@@ -627,6 +648,7 @@ async function handleProductSubmit(event) {
   const formData = new FormData(form);
   const payload = Object.fromEntries(formData.entries());
   const editId = payload.id ? payload.id.trim() : "";
+  const partOnly = editId && listingWithoutPartNumber(form) === originalListing;
   delete payload.id;
   payload.shortName = payload.shortName ? payload.shortName.trim() : "";
   payload.category = payload.category ? payload.category.trim().toLowerCase() : "";
@@ -659,11 +681,11 @@ async function handleProductSubmit(event) {
     let product = await fetchJSON(endpoint, {
       method,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(partOnly ? { partNumber: payload.partNumber } : payload),
     });
     let icecatImported = false;
     let icecatError = null;
-    if (payload.icecatId) {
+    if (!partOnly && payload.icecatId) {
       showStatus("product-status", "Listing saved. Pulling Icecat specs…");
       try {
         product = await fetchJSON(`${API_BASE}/products/${encodeURIComponent(product.id)}/icecat`, {
@@ -758,6 +780,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const imagePreview = document.getElementById("image-preview");
   const companyList = document.getElementById("company-list");
   const catalogBody = document.getElementById("catalog-body");
+  document.getElementById("catalog-search").addEventListener("input", renderCatalog);
+  document.getElementById("missing-part").addEventListener("change", renderCatalog);
   const userSearchInput = document.getElementById("user-search");
   const usersBody = document.getElementById("users-body");
   const cancelEditButton = document.getElementById("product-cancel");

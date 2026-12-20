@@ -3,10 +3,10 @@
 Compu Magic is a professional, showcase-only hardware catalog for enterprise clients. It provides a structured inventory experience with an admin console to manage manufacturers and catalog entries. There are no sales, pricing, or checkout flows—this site is strictly for product discovery and specification review.
 
 ## Highlights
-- Professional, navy/white/black design system
-- Structured catalog with homepage category tiles and horizontal product rails
-- Dedicated category pages with practical advanced filters
-- Product detail pages with specs and image gallery
+- Responsive hardware catalog with search by product, manufacturer and part number
+- Category and brand browsing, specification filters and shareable result URLs
+- Saved products and comparison of up to four products, stored in the current browser
+- Product image galleries and printable specification sheets
 - Admin console for managing brands and catalog listings
 - Supabase-backed data persistence
 
@@ -79,6 +79,12 @@ entry receive a category placeholder image.
 
 ## Admin Access
 The admin console is available at `/admin.html`. Admin privileges are controlled by the `admin` flag on the `users` table in Supabase.
+
+### Part numbers
+
+Use **Published Products → Missing part number** to find listings to complete. Choose **Edit**, enter the manufacturer's part number under **Short Name**, then choose **Update Listing**. An empty value stores SQL `NULL`. The field is text, so leading zeros and punctuation are preserved. No value is inferred from the title or internal ID.
+
+For existing installations, apply [the optional part-number migration](supabase/migrations/20261220044323_add_optional_product_part_number.sql) before updating the server. New installations include this column in `database/schema.sql`. Verify that the Supabase URL and service key belong to Compu Magic before editing any product.
 
 ## Data Model (Supabase)
 - `users`

@@ -583,24 +583,27 @@ function inferLaptopTitleSpecs(title = "") {
 
   const inferred = {};
 
-  const slashLayout = raw.match(/\b(\d{1,3})\s*G(?:B)?\s*\/\s*(\d+(?:\.\d+)?)\s*([GT])(?:B)?\b/i);
-  if (slashLayout) {
-    inferred.ram = `${slashLayout[1]}GB`;
-    inferred.storage = formatCapacityToken(slashLayout[2], slashLayout[3]);
+  const capacityPair = raw.match(/\b(\d{1,3})\s*GB?\s*[/-]\s*(\d+(?:\.\d+)?)\s*([GT])B?\b/i);
+  if (capacityPair && (capacityPair[3].toUpperCase() === "T" || Number(capacityPair[2]) >= 128)) {
+    inferred.ram = `${capacityPair[1]}GB`;
+    inferred.storage = formatCapacityToken(capacityPair[2], capacityPair[3]);
   }
 
   if (!inferred.ram) {
     const ramMatch =
-      raw.match(/\b(?:RAM\s*)?(\d{1,3})\s*GB(?:\s*RAM)?\b/i) ||
-      raw.match(/\b(\d{1,3})\s*G(?:B)?\s+RAM\b/i);
+      raw.match(/\b(\d{1,3})\s*GB?\s*(?:RAM|(?:LP)?DDR\d)/i) ||
+      raw.match(/\bRAM\s*(\d{1,3})\s*GB?\b/i) ||
+      raw.match(/\b\d+(?:\.\d+)?\s*TB?\s*[/-]\s*(\d{1,3})\s*GB?\b/i) ||
+      raw.split(/\b(?:RTX|GTX|GeForce|Radeon)\s*/i)[0].match(/\b(4|8|12|16|24|32|48|64|96)\s*GB?\b/i);
     if (ramMatch) inferred.ram = `${ramMatch[1]}GB`;
   }
 
   if (!inferred.storage) {
     const storageMatch =
-      raw.match(/\b(\d+(?:\.\d+)?)\s*(TB|GB)\s*(?:SSD|HDD|NVME|PCIE)?\b/i) ||
+      raw.match(/\b(\d+(?:\.\d+)?)\s*(TB?|GB?)\s*(?:SSD|HDD|NVME|PCIE)\b/i) ||
       raw.match(/\bSSD\s*(\d+(?:\.\d+)?)\s*(TB|GB)\b/i) ||
-      raw.match(/\b(\d+(?:\.\d+)?)\s*([GT])\b/i);
+      raw.match(/\b(\d+(?:\.\d+)?)\s*(TB?)\b/i) ||
+      raw.match(/\b(128|240|250|256|480|500|512|960|1000|1024)\s*(GB?)\b/i);
     if (storageMatch) {
       const unit = storageMatch[2].toUpperCase();
       inferred.storage = unit.length === 1 ? formatCapacityToken(storageMatch[1], unit) : `${storageMatch[1]}${unit}`;
@@ -898,12 +901,15 @@ function mapProduct(record, type) {
   const fallbackTitle = `${PRODUCT_TYPES[normalizedType]?.label || "Product"} ${String(productId || "").slice(0, 8)}`;
   const resolvedTitle = record.title || record.name || fallbackTitle;
   const inferred = inferTitleSpecs(resolvedTitle, normalizedType || type);
-  const mergedSpecs = mergeInferredSpecs({ ...webSpecs, ...icecatSpecs, ...manualSpecs }, inferred, normalizedType || type);
+  // Manufacturer pages can describe several builds. Prefer the listed configuration.
+  const listingSpecs = mergeInferredSpecs({}, inferred, normalizedType || type);
+  const mergedSpecs = { ...webSpecs, ...listingSpecs, ...icecatSpecs, ...manualSpecs };
   const product = {
     id: productId,
     type: normalizedType || type,
     companyId: record.brand_id,
     shortName: record.short_name || "",
+    partNumber: record.part_number || "",
     title: resolvedTitle,
     price: record.price != null ? Number(record.price) : 0,
     description: record.description || "",
@@ -974,6 +980,7 @@ function filterProducts(products, filters) {
     const matchesSearch =
       !search ||
       title.toLowerCase().includes(search) ||
+      product.partNumber.toLowerCase().includes(search) ||
       (product.shortName || "").toLowerCase().includes(search) ||
       (product.description || "").toLowerCase().includes(search) ||
       companyName.toLowerCase().includes(search) ||
@@ -1311,6 +1318,7 @@ async function handleApi(req, res, pathname, searchParams) {
             type: incomingType,
             brand_id: body.companyId,
             short_name: body.shortName || "",
+            part_number: String(body.partNumber ?? "").trim() || null,
             title: body.title,
             price: body.price != null ? Number(body.price) : 0,
             description: body.description || "",
@@ -1347,6 +1355,7 @@ async function handleApi(req, res, pathname, searchParams) {
           const payload = {
             brand_id: body.companyId,
             short_name: body.shortName,
+            part_number: body.partNumber === undefined ? undefined : String(body.partNumber ?? "").trim() || null,
             title: body.title,
             price: body.price != null ? Number(body.price) : undefined,
             description: body.description,
@@ -1356,7 +1365,9 @@ async function handleApi(req, res, pathname, searchParams) {
               : typeof body.images === "string" && body.images
               ? body.images.split(/[\n,]+/).map((item) => item.trim()).filter(Boolean)
               : undefined,
-            specs_raw: buildSpecsPayload(body, current[0].specs_raw || {}),
+            specs_raw: Object.keys(body).every(key => key === "partNumber")
+              ? undefined
+              : buildSpecsPayload(body, current[0].specs_raw || {}),
           };
           Object.keys(payload).forEach((key) => payload[key] === undefined && delete payload[key]);
           if (payload.brand_id) {
@@ -1534,6 +1545,7 @@ const CONTENT_TYPES = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".webp": "image/webp",
+  ".woff2": "font/woff2",
   ".svg": "image/svg+xml",
   ".ico": "image/x-icon",
 };
@@ -1562,9 +1574,22 @@ async function serveStatic(res, pathname) {
   res.end(content);
 }
 
+// Keep bookmarks from the separate mobile site and legacy laptop pages working.
+const legacyPages = new Map([
+  ["/m", "/"], ["/m/", "/"], ["/m/index.html", "/"],
+  ["/m/category.html", "/category.html"], ["/m/product.html", "/product.html"],
+  ["/m/contact.html", "/contact.html"], ["/m/laptop.html", "/product.html"],
+  ["/laptop.html", "/product.html"],
+]);
+
 const server = http.createServer(async (req, res) => {
   const { pathname, query } = parse(req.url);
   const searchParams = new URLSearchParams(query || "");
+  if (legacyPages.has(pathname)) {
+    res.writeHead(302, { Location: legacyPages.get(pathname) + (query ? "?" + query : "") });
+    res.end();
+    return;
+  }
   if (pathname.startsWith("/api/")) {
     await handleApi(req, res, pathname, searchParams);
     return;

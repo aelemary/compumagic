@@ -23,6 +23,7 @@ create table if not exists products (
   type text not null,
   brand_id uuid references brands(id) on delete cascade,
   short_name text default '',
+  part_number text,
   title text not null,
   price numeric default 0,
   description text default '',

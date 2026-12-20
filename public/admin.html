@@ -122,6 +122,10 @@
               Short Name
               <input type="text" name="shortName" placeholder="ThinkPad P1 Gen 7" maxlength="80" />
             </label>
+            <label>
+              Part number (optional)
+              <input type="text" name="partNumber" autocomplete="off" autocapitalize="off" spellcheck="false" />
+            </label>
             <label class="laptop-only">
               GPU
               <input type="text" name="gpu" placeholder="NVIDIA RTX 5000 Ada" />
@@ -200,6 +204,14 @@
           </div>
           <div class="panel-lite" style="grid-column: span 2;">
             <h3>Published Products</h3>
+            <label>
+              Search products
+              <input type="search" id="catalog-search" placeholder="Product name or part number" />
+            </label>
+            <label style="display: flex; align-items: center; gap: .5rem;">
+              <input type="checkbox" id="missing-part" style="width: auto;" />
+              Missing part number
+            </label>
             <div class="table-scroll">
               <table class="orders-table catalog-table">
                 <thead>

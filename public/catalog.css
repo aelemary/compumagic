@@ -1,0 +1,342 @@
+@font-face {
+  font-family: Inter;
+  src: url("/catalog/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --ink: #071735;
+  --navy: #02132e;
+  --blue: #064ddc;
+  --subtle: #526077;
+  --line: #d6dfea;
+  --soft: #eff4fa;
+  --radius: 9px;
+  --gutter: clamp(22px, 4.2vw, 74px);
+  font: 16px/1.5 Inter, Arial, sans-serif;
+  color: var(--ink);
+  background: white;
+  letter-spacing: -.016em;
+}
+* { box-sizing: border-box }
+[hidden], .mobile-label { display: none !important }
+body, h1, h2, p, dd { margin: 0 }
+body { min-height: 100vh; display: flex; flex-direction: column }
+main { flex: 1 }
+a { text-decoration: none; color: inherit }
+button, select, input { font: inherit; color: inherit; letter-spacing: inherit; min-width: 0 }
+button, select, summary { cursor: pointer }
+button { padding: 0; border: 0; background: none }
+button, .button, .primary, summary, .brand, .collections a, .controls, .actions, .part, .sort, .title, .crumbs, .pages {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+}
+summary { list-style: none }
+summary::-webkit-details-marker { display: none }
+a:hover, summary:hover, button:hover { color: var(--blue) }
+:focus-visible { outline: 3px solid #3792ff; outline-offset: 3px }
+.icon { display: block; flex: none }
+.icon.image { width: 44px; height: 44px; stroke-width: 1.25; color: #8b9ab1 }
+.down, .next { width: 18px; height: 18px; stroke-width: 2.1 }
+details[open] .down, [aria-expanded=true] .down { transform: rotate(180deg) }
+.wrap { max-width: 1540px; width: calc(100% - 2 * var(--gutter)); margin-inline: auto }
+header { position: relative; z-index: 5 }
+.bar, .menus, .collections, footer .wrap, .heading { display: flex; align-items: center }
+.bar { gap: clamp(25px, 3vw, 52px); height: clamp(72px, 5.05vw, 82px) }
+.brand { font-weight: 755; font-size: clamp(24px, 2vw, 32px); letter-spacing: -.045em; line-height: 1; white-space: nowrap }
+.brand img { width: 1.34em; height: 1.4em }
+.menus, .collections { font-weight: 560; font-size: clamp(15px, 1.18vw, 18px) }
+.menus { padding-left: 2.8vw; border-left: 1px solid #c7d0de; gap: 3vw }
+.menus details { position: relative }
+.menus summary { padding: 6px 0; gap: 7px; font-weight: 630 }
+.menus details:first-child summary, .menus details[open] summary, .crumbs a, .info > a, .remove { color: var(--blue) }
+.menu {
+  position: absolute; left: -18px; top: calc(100% + 10px); width: 400px; padding: 12px;
+  background: white; border: 1px solid var(--line); border-radius: 12px; font-size: 15px;
+  box-shadow: 0 14px 36px #07173522; display: grid; grid-template-columns: 1fr 1fr;
+  max-height: 65vh; overflow: auto;
+}
+.menu a { padding: 10px 12px; border-radius: 6px; overflow-wrap: anywhere }
+.menu a:hover, .tool:hover, .tool[aria-pressed=true] { background: var(--soft); color: var(--blue) }
+.collections { margin-left: auto }
+.collections a { padding: 4px 0 }
+.collections a + a { border-left: 1px solid #c7d0de; padding-left: 2vw; margin-left: calc(2vw - 10px) }
+.collections b {
+  background: #e1efff; color: var(--blue); font-size: 14px; font-weight: 650;
+  border-radius: 50px; min-width: 25px; text-align: center; line-height: 25px; padding: 0 6px;
+}
+.collections b:empty { display: none }
+
+.hero, .search-band { background: var(--navy); color: white; overflow: hidden }
+.hero .wrap { position: relative; isolation: isolate; padding-block: clamp(46px, 3.9vw, 70px) clamp(57px, 5vw, 88px) }
+.blueprint {
+  position: absolute; z-index: -1; right: calc(-1 * var(--gutter)); top: 0;
+  height: 100%; width: 59%; mask-image: linear-gradient(to right, transparent, black 14%);
+}
+h1, h2 { font-size: clamp(24px, 1.95vw, 32px); line-height: 1.2; letter-spacing: -.04em; font-weight: 720 }
+.hero h1 { font-size: clamp(44px, 4.25vw, 71px); font-weight: 735; letter-spacing: -.035em; line-height: 1.1 }
+.hero p { font-size: clamp(17px, 1.65vw, 27px); margin: 5px 0 clamp(22px, 1.58vw, 30px); color: #c1d4ee; letter-spacing: -.024em }
+.hero #search { width: 49% }
+.search-band { padding: 17px 0 }
+.search-band #search { max-width: 960px }
+[role=search] {
+  display: flex; align-items: center; gap: 14px; background: white; padding: 7px 7px 7px 20px;
+  color: var(--ink); border-radius: 11px; font-size: clamp(16px, 1.24vw, 20px);
+}
+[role=search]:focus-within { box-shadow: 0 0 0 3px #63a9ff }
+[role=search] .search { width: 1.35em; height: 1.35em }
+[role=search] input { flex: 1; border: none; outline: none; padding: 6px 0; background: transparent }
+[role=search] input::placeholder { color: #5a6678; opacity: 1 }
+.primary, .button, .sort select, #filters input, #filters select {
+  border: 1px solid #c6d0df; border-radius: var(--radius); min-height: 43px; padding: 9px 19px;
+  font-size: 15px; font-weight: 550; background: white;
+}
+.primary { background: var(--blue); border-color: var(--blue); color: white }
+.primary:hover { color: white; background: #0039af }
+[role=search] .primary { font-size: inherit; padding: 9px 24px; border-radius: 7px; font-weight: 580 }
+.button:hover, .sort:hover select, .button[aria-pressed=true] { border-color: var(--blue); color: var(--blue) }
+
+#categories { margin-top: clamp(28px, 2.15vw, 40px) }
+.heading, footer .wrap { justify-content: space-between; gap: 16px }
+.heading, .specs h2, .related h2 { margin-bottom: clamp(18px, 1.45vw, 25px) }
+#expand { color: var(--blue); font-weight: 530; font-size: clamp(15px, 1.14vw, 18px); gap: 7px }
+#expand:hover, .crumbs a:hover, .remove:hover { text-decoration: underline }
+#tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(10px, 1vw, 18px) }
+.tile {
+  border-radius: 11px; background: var(--soft); aspect-ratio: 1.08; display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-end; overflow: hidden; padding-bottom: 7.5%;
+  position: relative; font-size: clamp(15px, 1.32vw, 21px); font-weight: 680; letter-spacing: -.028em;
+}
+.tile img { width: 85%; height: auto; position: absolute; top: 38%; transform: translateY(-50%); mix-blend-mode: multiply; transition: scale .22s }
+.tile:nth-child(2) img { width: 75%; top: 40% }
+.tile:nth-child(5) img, .tile:nth-child(6) img { width: 94%; top: 43% }
+.tile:hover { background: #e7f0fc }
+.tile:hover img { scale: 1.045 }
+#categories + #results, #results[aria-busy] { margin-top: clamp(32px, 2.6vw, 50px) }
+.title { gap: 13px; justify-content: flex-start; flex-wrap: wrap }
+.count, .muted, .identifier, .message p { color: var(--subtle) }
+.count { font-size: clamp(14px, 1.12vw, 18px) }
+.controls { gap: 12px }
+.sort { position: relative }
+.sort select { appearance: none; padding-right: 40px; field-sizing: content; min-width: 112px }
+.sort .icon { position: absolute; right: 14px; pointer-events: none }
+#filters {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) auto; background: var(--soft);
+  align-items: end; gap: 14px; padding: 18px; border-radius: 10px; margin-bottom: 18px;
+}
+#filters label { font-weight: 580; font-size: 14px }
+#filters input, #filters select { width: 100%; padding: 8px 10px; font-weight: 420; margin-top: 5px }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px }
+.chips a { padding: 6px 12px; background: var(--soft); border-radius: 6px; font-size: 14px; display: inline-flex; gap: 8px; overflow-wrap: anywhere }
+.chips .icon { width: 17px }
+table { border-spacing: 0; width: 100%; text-align: left; font-size: clamp(14px, 1vw, 16px) }
+.products { table-layout: fixed }
+.products th { background: #e9eef5; padding: 10px 16px; font-weight: 620 }
+.products th:first-child { width: 31%; border-radius: 7px 0 0 7px; padding-left: 23px }
+.products th:nth-child(2) { width: 16% }
+.products th:last-child { width: 115px; border-radius: 0 7px 7px 0 }
+td, th { overflow-wrap: anywhere }
+td { padding: 10px 16px; border-bottom: 1px solid var(--line) }
+td:last-child { padding-inline: 8px }
+.products tbody tr:hover { background: #fafcff }
+.item { display: flex; align-items: center; gap: 18px; line-height: 1.35 }
+.item strong { display: block; font-size: clamp(15px, 1.12vw, 18px); letter-spacing: -.024em; font-weight: 670 }
+.item small { display: block; margin-top: 3px; color: var(--subtle); font-size: .95em }
+.thumb, .preview { display: grid; place-items: center }
+.thumb { width: clamp(65px, 6.4vw, 100px); height: clamp(53px, 4.5vw, 72px); flex: none }
+.thumb img, .preview img, .thumbnails img { width: 100%; height: 100%; min-height: 0; min-width: 0; object-fit: contain; mix-blend-mode: multiply }
+.thumb, .preview { grid-template: minmax(0, 1fr) / minmax(0, 1fr) }
+.actions { border-left: 1px solid var(--line); padding-left: 9px; gap: 6px }
+.tool { border-radius: 6px; width: 40px; height: 38px; flex: none }
+.tool .icon { stroke-width: 1.65 }
+[aria-pressed=true] .saved, [aria-pressed=true] .compare { fill: currentColor }
+.part { gap: 4px; font-weight: 520; max-width: 100%; overflow-wrap: anywhere }
+.part .tool { width: 32px; color: var(--subtle) }
+.part .icon { width: 18px }
+.pages { display: flex; margin-top: 28px; gap: 22px; font-size: 14px }
+#notice:not(:empty) {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 9; border-radius: 8px;
+  padding: 12px 20px; background: var(--ink); color: white; width: max-content; max-width: 90%;
+}
+.crumbs { margin: 21px 0 20px; font-size: 15px; justify-content: flex-start; max-width: 100% }
+.crumbs span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.crumbs a { white-space: nowrap }
+.crumbs .icon { width: 14px }
+.message { text-align: center; padding: 72px 0 }
+.message p { margin: 12px auto 24px; max-width: 520px }
+.comparison { overflow: auto; margin-top: 24px }
+.comparison th, .comparison td { vertical-align: top; padding: 16px; border-bottom: 1px solid var(--line); min-width: 200px; max-width: 360px }
+.comparison th:first-child { min-width: 145px; width: 17%; background: var(--soft) }
+.comparison .thumb { margin-bottom: 16px; width: 145px; height: 110px }
+.remove { display: block; margin-top: 10px; font-weight: 500; font-size: 14px }
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6%; margin: 0 0 34px }
+.gallery { min-width: 0 }
+.preview { height: clamp(230px, 23vw, 350px) }
+.thumbnails { display: flex; overflow-x: auto; gap: 14px; padding: 6px; margin-top: 16px; justify-content: safe center }
+.thumbnails button { width: 18%; min-width: 68px; flex: none; aspect-ratio: 1.5; border: 1px solid var(--line); padding: 5px; border-radius: 8px }
+.thumbnails button[aria-pressed=true] { border-color: var(--blue) }
+.info { font-size: clamp(17px, 1.42vw, 23px); align-self: start; padding-top: 12px; overflow-wrap: anywhere; min-width: 0 }
+.info > a { font-weight: 680 }
+.info h1 { font-size: clamp(32px, 3vw, 48px); margin: 12px 0 16px }
+.info p { margin: 25px 0 38px; text-wrap: pretty }
+.info .controls { flex-wrap: wrap; justify-content: flex-start }
+.info button:not(.tool) { min-height: 50px; font-size: 17px; padding-inline: 20px }
+.specs dl { columns: 2; column-gap: 3vw; margin: 0 }
+.specs dl div { display: grid; grid-template-columns: 34% 1fr; gap: 12px; break-inside: avoid; border-top: 1px solid var(--line); padding: 10px 0; overflow-wrap: anywhere }
+dt { font-weight: 630 }
+.specs details { margin-top: 24px; padding: 16px 0; border-block: 1px solid var(--line) }
+.specs summary { font-weight: 620 }
+.specs p { margin-top: 14px; white-space: pre-line; overflow-wrap: anywhere }
+.related { margin-top: 45px }
+footer { border-top: 1px solid var(--line); margin-top: 60px }
+footer .wrap { padding: 25px 0; font-size: 14px; color: var(--subtle); gap: 24px }
+footer .brand { color: var(--ink); font-size: 19px; margin-right: auto }
+
+@media (min-width: 1690px) {
+  .blueprint { mask-image: linear-gradient(to right, transparent, black 14%, black 95%, transparent) }
+}
+@media (max-width: 1100px) {
+  #filters { grid-template-columns: repeat(3, 1fr) }
+  .hero .wrap { padding-block: 46px 54px }
+  .blueprint { height: auto; top: 50%; transform: translateY(-50%); mask-image: linear-gradient(to right, transparent, black 14%), linear-gradient(transparent, black 4%, black 93%, transparent); mask-composite: intersect }
+  .hero #search { width: 52% }
+  [role=search] { gap: 9px; padding-left: 14px }
+  [role=search] .primary { padding-inline: 15px }
+  .products th:first-child { width: 34% }
+  .item { gap: 10px }
+  .menus { gap: 20px; padding-left: 22px }
+  #brands-menu { left: -170px }
+  .info button:not(.tool) { padding-inline: 13px; font-size: 15px }
+  .tile { font-size: 14px }
+}
+@media (max-width: 900px) {
+  :root { --gutter: 24px }
+  .bar { height: auto; min-height: 70px; flex-wrap: wrap; gap: 16px }
+  .brand { font-size: 22px; gap: 7px }
+  .collections { gap: 0 }
+  .collections a { gap: 6px }
+  .collections a + a { margin-left: 14px; padding-left: 14px }
+  .hero h1 { font-size: 40px }
+  .hero p { max-width: 48%; font-size: 17px; margin-bottom: 20px }
+  .hero #search { width: 62% }
+  .hero .wrap { padding: 36px 0 42px }
+  .blueprint { width: 52%; top: 40% }
+  #tiles { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .tile { aspect-ratio: 1.45; font-size: 16px; padding-bottom: 5% }
+  .tile img { width: 66% }
+  .tile:nth-child(2) img { width: 54% }
+  .tile:nth-child(5) img, .tile:nth-child(6) img { width: 76% }
+  .specs dl { columns: 1 }
+  .detail { gap: 4% }
+  .info .controls { gap: 6px }
+  .info button:not(.tool) { gap: 6px; padding-inline: 10px; font-size: 14px }
+  .products th:first-child { width: 32% }
+  .products th:nth-child(2) { width: 20% }
+  .products th, .products td { padding-inline: 8px }
+  .actions { gap: 0 }
+  .title { gap: 5px 11px }
+  .thumb { width: 50px }
+}
+@media (max-width: 760px) {
+  :root { --gutter: 18px }
+  .bar .brand { justify-self: start }
+  .bar { display: grid; grid-template-columns: 1fr auto; gap: 0; padding-top: 14px }
+  .menus { grid-row: 2; grid-column: 1 / -1; padding: 6px 0; border: 0; gap: 24px }
+  .menus details { position: static }
+  .menu, #brands-menu { left: var(--gutter); top: 100%; width: min(400px, 100% - 2 * var(--gutter)) }
+  .menu a { padding: 10px 6px }
+  .hero .wrap { padding-block: 32px }
+  .hero #search { width: 100% }
+  .hero h1 { font-size: clamp(30px, 5.5vw, 40px) }
+  .hero p { max-width: 53%; font-size: 16px; line-height: 1.4; margin: 9px 0 24px }
+  .blueprint { width: 48%; top: 31% }
+  .search-band { padding: 14px 0 }
+  #filters { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 14px }
+  .products, .products tbody, .products td { display: block }
+  .products thead { display: none }
+  .products tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-top: 1px solid var(--line); align-items: center; padding: 18px 0; gap: 8px }
+  .products td { padding: 0; border: none; grid-column: 1 / -1 }
+  .products td:first-child { grid-column: 1 }
+  .products td:last-child { grid-area: 1 / 2 }
+  .actions { border: 0; padding: 0 }
+  .thumb { width: 68px }
+  .mobile-label { display: inline !important; color: var(--subtle); margin-right: 6px }
+  .summary { color: #36455e }
+  .detail { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-bottom: 32px }
+  .info h1 { font-size: 30px; margin: 6px 0 10px }
+  .info p { margin: 14px 0 20px }
+  .crumbs { font-size: 14px; margin: 18px 0 22px; gap: 6px }
+  .comparison th:first-child { min-width: 106px }
+  .comparison th, .comparison td { padding: 10px; min-width: 160px }
+  .comparison .thumb { width: 110px; height: 80px }
+  .specs dl { font-size: 15px }
+  .products-heading { flex-wrap: wrap }
+  footer .wrap { flex-wrap: wrap; gap: 18px }
+}
+@media (max-width: 560px) {
+  .collections span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+  .collections b { font-size: 12px; line-height: 22px; min-width: 22px }
+  .hero .wrap { padding: 26px 0 20px; display: flex; flex-direction: column }
+  .hero h1 { font-size: clamp(31px, 8.8vw, 44px) }
+  .hero p { max-width: 100%; margin: 7px 0 0; font-size: 15px; text-wrap: balance }
+  .blueprint { position: relative; width: 96%; right: auto; top: auto; align-self: center; transform: none; order: 1; margin: 16px 0; mask-image: linear-gradient(to bottom, transparent, black 5%, black 90%, transparent) }
+  .hero #search { order: 2 }
+  [role=search] { font-size: 14px; padding: 5px 5px 5px 11px; gap: 7px }
+  [role=search] .primary { min-height: 40px; padding: 7px 12px }
+  [role=search] input { font-size: 16px }
+  [role=search] input::placeholder { font-size: 13px }
+  .heading { gap: 12px; margin-bottom: 15px }
+  h1, h2 { font-size: 21px }
+  #expand { font-size: 13px; gap: 3px }
+  #expand .icon { width: 16px }
+  #categories { margin-top: 24px }
+  #categories + #results { margin-top: 26px }
+  #tiles { gap: 8px }
+  .tile { aspect-ratio: 1; font-size: clamp(12px, 3.3vw, 16px); border-radius: 8px; padding-bottom: 8% }
+  .tile img { width: 84% }
+  .tile:nth-child(2) img { width: 74% }
+  .tile:nth-child(5) img, .tile:nth-child(6) img { width: 91% }
+  .products-heading .controls { width: 100%; gap: 10px }
+  .products-heading .controls > * { flex: 1 }
+  .sort select { width: 100%; text-align: center }
+  .controls .button, .sort select { font-size: 14px; min-height: 42px; padding-block: 6px }
+  .item { gap: 9px }
+  .item strong { font-size: 14px }
+  .info .controls { gap: 8px }
+  .info button:not(.tool) { padding-inline: 11px; min-height: 44px }
+  .info .icon { width: 18px }
+  .thumb { width: 57px }
+  .tool { width: 36px }
+  .pages { gap: 12px }
+  .pages .button { padding-inline: 12px }
+  footer .brand { width: 100%; justify-content: flex-start }
+}
+@media (max-width: 380px) {
+  :root { --gutter: 13px }
+  .brand { font-size: 19px }
+  .collections a + a { padding-left: 9px; margin-left: 9px }
+  h2 { font-size: 18px }
+  #expand { font-size: 12px }
+  .tile { font-size: 11px }
+  .info button:not(.tool) { padding-inline: 8px; font-size: 13px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile img { transition: none }
+}
+@media print {
+  :root { --gutter: 0; font-size: 11pt }
+  .menus, .collections, .search-band, .crumbs, .thumbnails, .controls, .related, footer, button, #notice { display: none !important }
+  .bar { height: 55px; padding: 0; display: flex }
+  .detail { display: grid; grid-template-columns: 28% 68%; gap: 4%; margin: 16px 0 }
+  .preview { height: 130px }
+  .info h1 { font-size: 20pt }
+  .info, .specs dl { font-size: 10pt }
+  .info p { margin: 10px 0 }
+  .specs dl { columns: 1 }
+  .specs dl div { padding: 5px 0 }
+  .comparison { overflow: visible }
+  .comparison table { table-layout: fixed; font-size: 9pt }
+  .comparison th, .comparison td, .comparison th:first-child { min-width: 0; padding: 6px }
+  .comparison .thumb { width: 100%; height: 65px }
+  tr { break-inside: avoid }
+}

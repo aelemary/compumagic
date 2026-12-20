@@ -1,0 +1,78 @@
+export const escape = (value = "") => String(value).replaceAll("&", "&amp;")
+  .replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+
+const paths = {
+  search: '<circle cx="10.5" cy="10.5" r="8"/><path d="m17 17 5 5"/>',
+  compare: '<path d="M2 10h4v11H2zM10 3h4v18h-4zM18 8h4v13h-4z"/>',
+  saved: '<path d="M5 4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v18l-7-5-7 5Z"/>',
+  down: '<path d="m5 9 7 7 7-7"/>',
+  next: '<path d="m9 5 7 7-7 7"/>',
+  arrow: '<path d="M3 12h18m-7-7 7 7-7 7"/>',
+  filter: '<path d="M2 7h11m5 0h4M2 17h4m5 0h11"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/>',
+  copy: '<rect x="3" y="6" width="14" height="16" rx="2"/><path d="M7 6V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2"/>',
+  print: '<path d="M6 8V2h12v6M6 18H2V8h20v10h-4M6 14h12v8H6zM17 11h1"/>',
+  image: '<rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="m3 19 6-5 3 2 5-5 5 5"/>',
+  close: '<path d="m6 6 12 12M6 18 18 6"/>'
+};
+
+export function icon(name) {
+  return `<svg class="icon ${name}" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
+}
+
+export function categoryUrl(type) {
+  return "/category.html?type=" + encodeURIComponent(type);
+}
+
+export function productUrl(p) {
+  return "/product.html?id=" + encodeURIComponent(p.id);
+}
+
+export function photo(p, index = 0, lazy = true) {
+  const src = p.images?.[index];
+  if (!src || /placehold\.co/i.test(src)) return icon("image");
+  return `<img src="${escape(window.catalogImageUrl(src))}" alt="" ${lazy ? 'loading="lazy"' : ""} referrerpolicy="no-referrer">`;
+}
+
+export function partNumber(p) {
+  return p.part ? `<span class="part">${escape(p.part)}<button class="tool" data-copy="${escape(p.part)}"
+    title="Copy part number" aria-label="Copy part number ${escape(p.part)}">${icon("copy")}</button></span>`
+    : '<span class="muted">Not listed</span>';
+}
+
+export function readList(key) {
+  try {
+    const ids = JSON.parse(localStorage.getItem("cm-" + key));
+    if (Array.isArray(ids)) return ids.filter(id => typeof id === "string");
+  } catch { /* The page can still be used with storage disabled. */ }
+  return [];
+}
+
+export const lists = { saved: readList("saved"), compare: readList("compare") };
+
+export function action(p, key, full = false) {
+  const selected = lists[key].includes(p.id);
+  const label = key === "saved" ? (selected ? "Saved" : "Save product") : (selected ? "Comparing" : "Compare");
+  return `<button class="${full ? (key === "saved" ? "primary" : "button") : "tool"}" data-toggle="${key}"
+    data-id="${escape(p.id)}" aria-pressed="${selected}" title="${label}" aria-label="${label} ${escape(p.name)}">
+    ${icon(key)}${full ? label : ""}</button>`;
+}
+
+let timer;
+export function notify(message) {
+  const box = document.querySelector("#notice");
+  box.textContent = message;
+  clearTimeout(timer);
+  timer = setTimeout(() => box.textContent = "", 3000);
+}
+
+export function breadcrumbs(label, category) {
+  return `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Catalog</a>${icon("next")}
+    ${category ? `<a href="${categoryUrl(category.type)}">${escape(category.label)}</a>${icon("next")}` : ""}
+    <span>${escape(label)}</span></nav>`;
+}
+
+export function empty(title, message) {
+  return `<div class="message"><h2>${escape(title)}</h2><p>${escape(message)}</p>
+    <a class="primary" href="/">Browse catalog</a></div>`;
+}
