@@ -70,6 +70,27 @@ function brief([label, value]) {
   return short;
 }
 
+// Sub-groups follow the grey separator rows in the stock sheet (cm.xlsx). Where a
+// separator only splits brands (laptops, monitors, processors) the brand buttons cover it.
+export const groups = {
+  storage: [
+    ["portable-hdd", "Portable hard drives", t => /hard (disk )?drive|hdd/.test(t) && /portable|usb/.test(t)],
+    ["internal-hdd", "Internal hard drives", t => /hard (disk )?drive|hdd/.test(t)],
+    ["portable-ssd", "Portable SSDs", t => /portable|external|essd/.test(t)],
+    ["nvme-ssd", "NVMe SSDs", t => /nvme|m\.?2/.test(t)],
+    ["sata-ssd", "SATA SSDs", t => /sata|2\.5/.test(t)]
+  ],
+  ram: [
+    ["ddr4", "DDR4", t => /ddr4/.test(t)],
+    ["ddr5", "DDR5", t => /ddr5/.test(t)]
+  ]
+};
+
+export function groupOf(type, title) {
+  const t = String(title).toLowerCase();
+  return groups[type]?.find(([, , test]) => test(t))?.[0] || "";
+}
+
 export function prepare(p) {
   const type = p.type === "hdd" ? "storage" : p.type;
   const short = text(p.shortName);
@@ -81,7 +102,8 @@ export function prepare(p) {
   const summary = [...new Set(fields.filter(([label]) => !/^(model|warranty)$/i.test(label))
     .map(brief).filter(Boolean))].slice(0, 4).join(" · ");
   const search = [name, brand, part, type, p.title, p.description, ...fields.flat()].join(" ").toLowerCase();
-  return { ...p, type, name, brand, part, fields, summary, search };
+  const group = groupOf(type, p.title);
+  return { ...p, type, name, brand, part, group, fields, summary, search };
 }
 
 export function matches(product, query) {

@@ -1,4 +1,4 @@
-import { matches } from "./catalog/data.js";
+import { groups, matches } from "./catalog/data.js";
 import { action, breadcrumbs, empty, escape, icon, lists, partNumber, photo, productUrl } from "./catalog/ui.js";
 
 const params = new URLSearchParams(location.search);
@@ -17,12 +17,32 @@ function filters(products, categories, type) {
     ${get("list") === "saved" ? '<input type="hidden" name="list" value="saved">' : ""}
     <input type="hidden" name="search" value="${escape(get("search"))}">
     <input type="hidden" name="sort" value="${escape(get("sort"))}">
+    <input type="hidden" name="group" value="${escape(get("group"))}">
     <label>Category<select name="type"><option value="">All categories</option>${options(types.map(c => [c.type, c.label]), type)}</select></label>
     <label>Brand<select name="brand"><option value="">All brands</option>${options(brands.map(b => [b, b]), get("brand"))}</select></label>
     ${[["cpu", "Processor"], ["gpu", "Graphics"], ["ram", "Memory"], ["storage", "Storage"]].map(([key, label]) =>
       `<label>${label}<input type="search" name="${key}" value="${escape(get(key))}"></label>`).join("")}
     <button class="primary">Apply filters</button>
   </form>`;
+}
+
+// Clickable sub-group and brand buttons for one category.
+function shelves(products, type) {
+  const inType = products.filter(p => p.type === type);
+  const button = (label, count, changes, active) => `<a class="shelf${active ? " active" : ""}" href="${urlWith(changes)}"
+    ${active ? 'aria-current="true"' : ""}>${escape(label)}<span>${count}</span></a>`;
+  const row = (label, items) => `<nav class="shelves" aria-label="${label}"><b>${label}</b>${items.join("")}</nav>`;
+  const rows = [];
+  if (groups[type]) {
+    const present = groups[type].filter(([key]) => inType.some(p => p.group === key));
+    rows.push(row("Type", [button("All", inType.length, { group: "" }, !get("group")),
+      ...present.map(([key, label]) => button(label, inType.filter(p => p.group === key).length, { group: key }, get("group") === key))]));
+  }
+  const pool = inType.filter(p => !get("group") || p.group === get("group"));
+  const brands = [...new Set(pool.map(p => p.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  if (brands.length > 1 || get("brand")) rows.push(row("Brand", [button("All", pool.length, { brand: "" }, !get("brand")),
+    ...brands.map(b => button(b, pool.filter(p => p.brand === b).length, { brand: b }, get("brand") === b))]));
+  return rows.length ? `<div class="shelf-rows">${rows.join("")}</div>` : "";
 }
 
 export function productRow(p) {
@@ -75,7 +95,10 @@ export function renderCatalog(root, products, categories, home) {
   const query = get("search");
   const heading = saved ? "Saved products" : query ? "Search results" : category?.label || get("brand") || "All products";
   const fields = Object.keys(fieldNames).filter(key => get(key));
+  const groupList = groups[type] || [];
+  const group = groupList.find(([key]) => key === get("group"));
   const filtered = products.filter(p => (!saved || lists.saved.includes(p.id)) && (!type || p.type === type) &&
+    (!group || p.group === group[0]) &&
     (!get("brand") || p.brand === get("brand")) && matches(p, query) && fields.every(key => specMatch(p, key)));
   const byName = (a, b) => a.name.localeCompare(b.name, "en", { numeric: true });
   if (sort === "name") filtered.sort(byName);
@@ -84,11 +107,12 @@ export function renderCatalog(root, products, categories, home) {
   else if (sort === "part") filtered.sort((a, b) => Number(!a.part) - Number(!b.part) || a.part.localeCompare(b.part));
   else {
     const order = categories.map(c => c.type);
-    filtered.sort((a, b) => Number(!a.part) - Number(!b.part) || order.indexOf(a.type) - order.indexOf(b.type));
+    const rank = p => groupList.findIndex(([key]) => key === p.group);
+    filtered.sort((a, b) => rank(a) - rank(b) || Number(!a.part) - Number(!b.part) || order.indexOf(a.type) - order.indexOf(b.type));
   }
   const page = Math.max(1, Math.min(parseInt(get("page"), 10) || 1, Math.ceil(filtered.length / pageSize)));
   const slice = filtered.slice((page - 1) * pageSize, page * pageSize);
-  const chips = [["search", query], ["type", category?.label], ["brand", get("brand")],
+  const chips = [["search", query], ["type", category?.label], ["group", group?.[1]], ["brand", get("brand")],
     ...fields.map(key => [key, fieldNames[key] + " " + get(key)])].filter(([, value]) => value);
   const h = home ? "h2" : "h1";
   if (!home) document.title = heading + " | Compu Magic";
@@ -103,6 +127,7 @@ export function renderCatalog(root, products, categories, home) {
     </div>
     ${chips.length ? `<div class="chips">${chips.map(([key, label]) => `<a href="${urlWith({ [key]: "" })}"
       aria-label="Remove ${escape(label)}">${escape(label)}${icon("close")}</a>`).join("")}</div>` : ""}
+    ${category && !saved && !query ? shelves(products, type) : ""}
     ${filters(products, categories, type)}
     ${slice.length ? productTable(slice) + pagination(page, filtered.length) :
       saved && !lists.saved.length ? empty("No saved products yet", "Use the bookmark on a product to save it on this device.") :

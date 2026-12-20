@@ -129,6 +129,17 @@ h1, h2 { font-size: clamp(24px, 1.95vw, 32px); line-height: 1.2; letter-spacing:
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px }
 .chips a { padding: 6px 12px; background: var(--soft); border-radius: 6px; font-size: 14px; display: inline-flex; gap: 8px; overflow-wrap: anywhere }
 .chips .icon { width: 17px }
+.shelf-rows { display: grid; gap: 10px; margin-bottom: 20px }
+.shelves { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.shelves b { font-size: 14px; font-weight: 620; color: var(--subtle); min-width: 52px }
+.shelf {
+  display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border: 1px solid var(--line);
+  border-radius: 999px; font-size: 14px; font-weight: 540; background: white; transition: background .15s, border-color .15s;
+}
+.shelf span { color: var(--subtle); font-weight: 450; font-size: 13px }
+.shelf:hover { border-color: var(--blue); background: #f3f7fd }
+.shelf.active { background: var(--blue); border-color: var(--blue); color: white }
+.shelf.active span { color: #d7e5fb }
 table { border-spacing: 0; width: 100%; text-align: left; font-size: clamp(14px, 1vw, 16px) }
 .products { table-layout: fixed }
 .products th { background: #e9eef5; padding: 10px 16px; font-weight: 620 }
