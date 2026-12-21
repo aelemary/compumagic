@@ -19,7 +19,9 @@ function shell() {
       <nav class="menus" aria-label="Browse">
         <details><summary>Catalog ${icon("down")}</summary><div class="menu" id="catalog-menu"></div></details>
         <details><summary>Brands ${icon("down")}</summary><div class="menu" id="brands-menu">Loading brands…</div></details>
+        <a class="sheet-link" href="/sheet.html">Spreadsheet</a>
       </nav>
+      <div id="search" class="header-search"></div>
       <nav class="collections" aria-label="Product lists">
         <a href="/category.html?list=compare">${icon("compare")}<span>Compare</span><b id="compare-count"></b></a>
         <a href="/category.html?list=saved">${icon("saved")}<span>Saved</span><b id="saved-count"></b></a>
