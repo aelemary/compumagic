@@ -86,6 +86,16 @@ header { position: relative; z-index: 5 }
 
 .hero, .search-band { background: var(--navy); color: white; overflow: hidden }
 .hero .wrap { position: relative; isolation: isolate; padding-block: clamp(46px, 3.9vw, 70px) clamp(57px, 5vw, 88px) }
+.business-intro { max-width: 920px; margin-bottom: clamp(24px, 2.4vw, 38px) }
+.business-intro h1 { margin: 5px 0 12px; color: var(--ink) }
+.business-intro > p:last-child { max-width: 780px; color: var(--subtle); font-size: clamp(16px, 1.25vw, 20px) }
+.business-kicker { color: var(--blue); font-weight: 720; font-size: 14px; letter-spacing: .08em; text-transform: uppercase }
+.contact-details { margin: 24px auto; max-width: 620px; text-align: left }
+.contact-details dl { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden }
+.contact-details dl > div { display: grid; grid-template-columns: 110px 1fr; gap: 18px; padding: 13px 16px; background: white }
+.contact-details dt { color: var(--subtle); font-weight: 600 }
+.contact-details dd { margin: 0; overflow-wrap: anywhere }
+.contact-details a { color: var(--blue); font-weight: 600 }
 .blueprint {
   position: absolute; z-index: -1; right: calc(-1 * var(--gutter)); top: 0;
   height: 100%; width: 59%; mask-image: linear-gradient(to right, transparent, black 14%);

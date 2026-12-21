@@ -1,4 +1,4 @@
-import { action, breadcrumbs, empty, escape, icon, partNumber, photo } from "./catalog/ui.js";
+import { action, breadcrumbs, empty, escape, icon, identifierLabel, partNumber, photo } from "./catalog/ui.js";
 import { productTable } from "./category.js";
 
 export function renderProduct(root, products, id) {
@@ -22,7 +22,7 @@ export function renderProduct(root, products, id) {
       <div class="info">
         <a href="/category.html?brand=${encodeURIComponent(p.brand)}">${escape(p.brand)}</a>
         <h1>${escape(p.name)}</h1>
-        <div class="identifier">Part number &nbsp;${partNumber(p)}</div>
+        <div class="identifier">${identifierLabel(p)} &nbsp;${partNumber(p)}</div>
         <p>${escape(p.summary || (p.name === p.title ? "" : p.title))}</p>
         <div class="controls">${action(p, "saved", true)}${action(p, "compare", true)}
           <button class="button" id="print" aria-label="Print specifications" title="Print specifications">${icon("print")}</button>

@@ -2,6 +2,7 @@ import { prepare } from "./catalog/data.js";
 import { action, categoryUrl, escape, icon, lists, notify, readList } from "./catalog/ui.js";
 import { renderCatalog, renderComparison } from "./category.js";
 import { renderProduct } from "./product.js";
+import { updateSeo } from "./seo.js";
 
 const page = document.body.dataset.page;
 const params = new URLSearchParams(location.search);
@@ -114,6 +115,7 @@ async function load() {
   updateCounts();
   results?.removeAttribute("aria-busy");
   display();
+  updateSeo(page, products, params, categories);
 }
 
 document.addEventListener("click", async event => {

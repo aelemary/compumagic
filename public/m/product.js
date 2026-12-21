@@ -260,6 +260,12 @@ function renderProduct(product) {
 
   const keySpecEntries = getKeySpecEntries(product);
   const keySpecs = keySpecEntries.map((entry) => renderSpec(entry.label, entry.value));
+  if (product.partNumber) {
+    const identifierLabel = /\b(?:dell|alienware)\b/i.test(
+      `${product.company?.name || ""} ${product.title || ""}`
+    ) ? "Service tag" : "Part number";
+    keySpecs.unshift(renderSpec(identifierLabel, product.partNumber));
+  }
   if (product.shortName && normalizeText(product.shortName) !== normalizeText(product.title)) {
     keySpecs.push(renderSpec("Model", product.shortName));
   }

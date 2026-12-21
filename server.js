@@ -1548,7 +1548,154 @@ const CONTENT_TYPES = {
   ".woff2": "font/woff2",
   ".svg": "image/svg+xml",
   ".ico": "image/x-icon",
+  ".xml": "application/xml; charset=utf-8",
 };
+
+function publicOrigin(req) {
+  const configured = String(process.env.PUBLIC_SITE_URL || "").trim().replace(/\/$/, "");
+  if (/^https?:\/\//i.test(configured)) return configured;
+  const forwardedProtocol = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim();
+  const protocol = forwardedProtocol === "http" || forwardedProtocol === "https" ? forwardedProtocol : "http";
+  const candidateHost = String(req.headers["x-forwarded-host"] || req.headers.host || "")
+    .split(",")[0]
+    .trim();
+  const host = /^[a-z0-9.-]+(?::\d+)?$/i.test(candidateHost) ? candidateHost : `localhost:${PORT}`;
+  return `${protocol}://${host}`;
+}
+
+function escapeXml(value) {
+  return String(value).replace(/[<>&"']/g, (character) => ({
+    "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;",
+  })[character]);
+}
+
+function escapeHtml(value) {
+  return String(value || "").replace(/[<>&"']/g, (character) => ({
+    "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&#39;",
+  })[character]);
+}
+
+function concise(value, limit) {
+  const clean = String(value || "").replace(/\s+/g, " ").trim();
+  return clean.length > limit ? `${clean.slice(0, limit - 1).trim()}…` : clean;
+}
+
+async function serveProductPage(req, res, searchParams) {
+  const id = String(searchParams.get("id") || "").trim();
+  const validId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
+  let product = null;
+  if (validId) product = (await fetchProducts({ ids: [id] }))?.[0] || null;
+
+  const templatePath = path.join(PUBLIC_DIR, "product.html");
+  let html = await fs.readFile(templatePath, "utf8");
+  if (!product) {
+    html = html
+      .replace("<meta name=\"robots\" content=\"index, follow\">", "<meta name=\"robots\" content=\"noindex, follow\">")
+      .replace("<title>Product specifications | Compu Magic</title>", "<title>Product not found | Compu Magic</title>");
+    res.writeHead(validId ? 404 : 200, {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "public, max-age=0, must-revalidate",
+    });
+    res.end(html);
+    return;
+  }
+
+  const brand = product.company?.name || "";
+  const preferredName = product.shortName && !(product.shortName.length === 80 && product.title.startsWith(product.shortName))
+    ? product.shortName
+    : product.title;
+  const name = String(preferredName || product.title).replace(/^(?:LAP|PC|VGA|MOTHERBOARD)\s+/i, "").replace(/\s+/g, " ").trim();
+  const identifier = product.partNumber || "";
+  const title = concise(`${identifier ? `${identifier} – ` : ""}${name} | Compu Magic`, 68);
+  const description = concise(
+    identifier
+      ? `${brand} ${name}. Manufacturer part number ${identifier}. Review technical specifications for business IT purchasing in Egypt.`
+      : product.description || `${brand} ${name}. Review technical specifications for business IT purchasing in Egypt.`,
+    165
+  );
+  const canonical = `${publicOrigin(req)}/product.html?id=${encodeURIComponent(product.id)}`;
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name,
+    description,
+    url: canonical,
+  };
+  if (brand) schema.brand = { "@type": "Brand", name: brand };
+  if (identifier) schema.mpn = identifier;
+  if (product.images?.length) schema.image = product.images.slice(0, 5);
+  const schemaText = JSON.stringify(schema).replace(/</g, "\\u003c");
+  const socialImage = product.images?.[0]
+    ? `<meta property="og:image" content="${escapeHtml(product.images[0])}">`
+    : "";
+  const head = [
+    `<meta property="og:type" content="product">`,
+    `<meta property="og:site_name" content="Compu Magic">`,
+    `<meta property="og:title" content="${escapeHtml(title)}">`,
+    `<meta property="og:description" content="${escapeHtml(description)}">`,
+    `<meta property="og:url" content="${escapeHtml(canonical)}">`,
+    socialImage,
+    `<script id="seo-json-ld" type="application/ld+json">${schemaText}</script>`,
+  ].filter(Boolean).join("\n    ");
+  const initialSummary = `<article class="message seo-product-summary">
+          <p>${escapeHtml(brand)}</p>
+          <h1>${escapeHtml(name)}</h1>
+          ${identifier ? `<p><strong>Manufacturer part number:</strong> ${escapeHtml(identifier)}</p>` : ""}
+          <p>${escapeHtml(description)}</p>
+        </article>`;
+  html = html
+    .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${escapeHtml(description)}">`)
+    .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${escapeHtml(canonical)}">`)
+    .replace("  </head>", `    ${head}\n  </head>`)
+    .replace('<section id="results" aria-busy="true">Loading product…</section>', `<section id="results" aria-busy="true">${initialSummary}</section>`);
+  res.writeHead(200, {
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=3600",
+  });
+  res.end(html);
+}
+
+async function serveSitemap(req, res) {
+  const origin = publicOrigin(req);
+  const products = await fetchProducts();
+  const categories = [...new Set(products.map((product) => normalizeProductType(product.type)).filter(Boolean))];
+  const brands = [...new Set(products.map((product) => product.company?.name).filter(Boolean))];
+  const urls = [
+    ["/", "1.0", "daily"],
+    ["/category.html", "0.9", "daily"],
+    ["/contact.html", "0.6", "monthly"],
+    ...categories.map((type) => [`/category.html?type=${encodeURIComponent(type)}`, "0.8", "daily"]),
+    ...brands.map((brand) => [`/category.html?brand=${encodeURIComponent(brand)}`, "0.7", "weekly"]),
+    ...products.map((product) => [`/product.html?id=${encodeURIComponent(product.id)}`, "0.7", "weekly"]),
+  ];
+  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+    .map(([url, priority, changefreq]) => `  <url><loc>${escapeXml(origin + url)}</loc><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`)
+    .join("\n")}\n</urlset>\n`;
+  res.writeHead(200, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
+  });
+  res.end(body);
+}
+
+function serveRobots(req, res) {
+  const body = [
+    "User-agent: *",
+    "Allow: /",
+    "Disallow: /admin.html",
+    "Disallow: /account.html",
+    "Disallow: /login.html",
+    "Disallow: /api/",
+    `Sitemap: ${publicOrigin(req)}/sitemap.xml`,
+    "",
+  ].join("\n");
+  res.writeHead(200, {
+    "Content-Type": "text/plain; charset=utf-8",
+    "Cache-Control": "public, max-age=3600, s-maxage=3600",
+  });
+  res.end(body);
+}
 
 async function serveStatic(res, pathname) {
   let filePath = path.join(PUBLIC_DIR, pathname);
@@ -1567,10 +1714,17 @@ async function serveStatic(res, pathname) {
   const ext = path.extname(filePath).toLowerCase();
   const contentType = CONTENT_TYPES[ext] || "application/octet-stream";
   const content = await fs.readFile(filePath);
-  res.writeHead(200, {
+  const noIndex = new Set([
+    "/admin.html", "/account.html", "/login.html", "/sheet.html",
+    "/m/admin.html", "/m/account.html", "/m/login.html",
+  ]);
+  const headers = {
     "Content-Type": contentType,
     "Access-Control-Allow-Origin": "*",
-  });
+    "Cache-Control": ext === ".html" ? "public, max-age=0, must-revalidate" : "public, max-age=86400",
+  };
+  if (noIndex.has(pathname)) headers["X-Robots-Tag"] = "noindex, nofollow";
+  res.writeHead(200, headers);
   res.end(content);
 }
 
@@ -1585,6 +1739,28 @@ const legacyPages = new Map([
 const server = http.createServer(async (req, res) => {
   const { pathname, query } = parse(req.url);
   const searchParams = new URLSearchParams(query || "");
+  if (pathname === "/robots.txt") {
+    serveRobots(req, res);
+    return;
+  }
+  if (pathname === "/sitemap.xml") {
+    try {
+      await serveSitemap(req, res);
+    } catch (error) {
+      console.error("Failed to build sitemap", error.message);
+      sendText(res, 503, "Sitemap temporarily unavailable");
+    }
+    return;
+  }
+  if (pathname === "/product.html") {
+    try {
+      await serveProductPage(req, res, searchParams);
+    } catch (error) {
+      console.error("Failed to render product SEO", error.message);
+      sendText(res, 500, "Product page temporarily unavailable");
+    }
+    return;
+  }
   if (legacyPages.has(pathname)) {
     res.writeHead(302, { Location: legacyPages.get(pathname) + (query ? "?" + query : "") });
     res.end();

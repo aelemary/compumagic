@@ -34,9 +34,16 @@ export function photo(p, index = 0, lazy = true) {
   return `<img src="${escape(window.catalogImageUrl(src))}" alt="" ${lazy ? 'loading="lazy"' : ""} referrerpolicy="no-referrer">`;
 }
 
+export function identifierLabel(p) {
+  return /\b(?:dell|alienware)\b/i.test(`${p?.brand || ""} ${p?.name || ""} ${p?.title || ""}`)
+    ? "Service tag"
+    : "Part number";
+}
+
 export function partNumber(p) {
+  const label = identifierLabel(p).toLowerCase();
   return p.part ? `<span class="part">${escape(p.part)}<button class="tool" data-copy="${escape(p.part)}"
-    title="Copy part number" aria-label="Copy part number ${escape(p.part)}">${icon("copy")}</button></span>`
+    title="Copy ${label}" aria-label="Copy ${label} ${escape(p.part)}">${icon("copy")}</button></span>`
     : '<span class="muted">Not listed</span>';
 }
 

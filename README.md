@@ -35,12 +35,14 @@ SUPABASE_URL=your_supabase_project_url
 SUPABASE_SERVICE_KEY=your_supabase_service_key
 SUPABASE_STORAGE_BUCKET=your_bucket_name
 SESSION_SECRET=your_session_secret
+PUBLIC_SITE_URL=https://your-production-domain.example
 PORT=3000
 ```
 
 Notes:
 - `SUPABASE_STORAGE_BUCKET` is optional but required for image uploads.
 - `SESSION_SECRET` is optional; if omitted, the Supabase service key is used.
+- `PUBLIC_SITE_URL` is optional but recommended in production so `robots.txt` and the live sitemap always use the canonical domain.
 
 ## New Compu Magic Database Setup
 1. Create a fresh Supabase project for Compu Magic.
