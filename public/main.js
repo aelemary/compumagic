@@ -19,7 +19,6 @@ function shell() {
       <nav class="menus" aria-label="Browse">
         <details><summary>Catalog ${icon("down")}</summary><div class="menu" id="catalog-menu"></div></details>
         <details><summary>Brands ${icon("down")}</summary><div class="menu" id="brands-menu">Loading brands…</div></details>
-        <a class="sheet-link" href="/sheet.html">Spreadsheet</a>
       </nav>
       <div id="search" class="header-search"></div>
       <nav class="collections" aria-label="Product lists">
@@ -68,7 +67,7 @@ function updateCounts() {
 }
 
 function renderCategories(active) {
-  document.querySelector("#catalog-menu").innerHTML = '<a href="/category.html">All products</a>' +
+  document.querySelector("#catalog-menu").innerHTML = '<a href="/category.html">All products</a><a href="/sheet.html">Spreadsheet view</a>' +
     active.map(c => `<a href="${categoryUrl(c.type)}">${c.label}</a>`).join("");
   if (page !== "home") return;
   const expand = document.querySelector("#expand");

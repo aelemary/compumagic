@@ -49,7 +49,7 @@ header { position: relative; z-index: 5 }
 .menus { padding-left: 2.8vw; border-left: 1px solid #c7d0de; gap: 3vw }
 .menus details { position: relative }
 .menus summary { padding: 6px 0; gap: 7px; font-weight: 630 }
-.menus .sheet-link { padding: 6px 0; font-weight: 630; white-space: nowrap }
+.heading .sheet-link { margin-left: auto; margin-right: 24px; color: var(--blue); font-weight: 630 }
 .menus details:first-child summary, .menus details[open] summary, .crumbs a, .info > a, .remove { color: var(--blue) }
 .menu {
   position: absolute; left: -18px; top: calc(100% + 10px); width: 400px; padding: 12px;
@@ -365,3 +365,4 @@ footer .brand { color: var(--ink); font-size: 19px; margin-right: auto }
   .comparison .thumb { width: 100%; height: 65px }
   tr { break-inside: avoid }
 }
+@media (max-width: 560px) { .heading .sheet-link { font-size: 14px; margin-right: 4px } }

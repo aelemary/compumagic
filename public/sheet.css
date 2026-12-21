@@ -1,0 +1,20 @@
+/* Spreadsheet view: deliberately looks like Excel. */
+* { box-sizing: border-box }
+body { margin: 0; font: 14px/1.4 Calibri, Carlito, "Segoe UI", Arial, sans-serif; color: #1f1f1f; background: #e6e6e6 }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; padding: 10px 14px; background: #217346; color: white }
+header a { color: white; text-decoration: none; font-weight: 700 }
+h1 { margin: 0; font-size: 16px }
+header p { margin: 0 0 0 auto; opacity: .85 }
+main { padding-bottom: 34px }
+table { width: 100%; max-width: 900px; border-collapse: separate; border-spacing: 0; background: white }
+th, td { border-right: 1px solid #d4d4d4; border-bottom: 1px solid #d4d4d4; height: 24px }
+th { width: 44px; min-width: 44px; background: #f3f3f3; font-weight: 400; color: #555; text-align: center }
+thead th { position: sticky; top: 0; border-bottom-color: #bbb }
+td { width: 100%; padding: 0 }
+td a { display: block; padding: 3px 6px; color: inherit; text-decoration: none; overflow-wrap: anywhere }
+tbody tr:not(.gap):hover th { background: #d2e8dc; color: #0f5132 }
+tbody tr:not(.gap):hover td { background: #eaf5ee }
+td a:focus-visible { outline: 2px solid #217346; outline-offset: -2px }
+.gap td { background: #bfbfbf }
+footer { position: fixed; inset: auto 0 0; padding: 0 56px; background: #f3f3f3; border-top: 1px solid #ccc }
+footer span { display: inline-block; padding: 5px 18px; background: white; color: #217346; font-weight: 700; border-bottom: 2px solid #217346 }
