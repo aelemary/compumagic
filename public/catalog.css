@@ -125,17 +125,25 @@ h1, h2 { font-size: clamp(24px, 1.95vw, 32px); line-height: 1.2; letter-spacing:
 #categories { margin-top: clamp(28px, 2.15vw, 40px) }
 .heading, footer .wrap { justify-content: space-between; gap: 16px }
 .heading, .specs h2, .related h2 { margin-bottom: clamp(18px, 1.45vw, 25px) }
-#expand { color: var(--blue); font-weight: 530; font-size: clamp(15px, 1.14vw, 18px); gap: 7px }
-#expand:hover, .crumbs a:hover, .remove:hover { text-decoration: underline }
-#tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(10px, 1vw, 18px) }
+.crumbs a:hover, .remove:hover { text-decoration: underline }
+/* Every category sits in one row that scrolls sideways; the half tile at the edge shows there is more. */
+#tiles {
+  --gap: clamp(10px, 1vw, 18px); --visible: 6.5;
+  display: flex; gap: var(--gap); overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 12px;
+  scrollbar-width: thin; scrollbar-color: #b9c8de transparent; overscroll-behavior-x: contain;
+}
+#tiles:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px }
 .tile {
+  flex: 0 0 calc((100% - (var(--visible) - 1) * var(--gap)) / var(--visible)); scroll-snap-align: start;
   border-radius: 11px; background: var(--soft); aspect-ratio: 1.08; display: flex; flex-direction: column;
-  align-items: center; justify-content: flex-end; overflow: hidden; padding-bottom: 7.5%;
+  align-items: center; justify-content: flex-end; overflow: hidden; padding-bottom: .7em;
   position: relative; font-size: clamp(15px, 1.32vw, 21px); font-weight: 680; letter-spacing: -.028em;
 }
 .tile img { width: 85%; height: auto; position: absolute; top: 38%; transform: translateY(-50%); mix-blend-mode: multiply; transition: scale .22s }
-.tile:nth-child(2) img { width: 75%; top: 40% }
-.tile:nth-child(5) img, .tile:nth-child(6) img { width: 94%; top: 43% }
+.tile.desktop img { width: 75%; top: 40% }
+.tile.ram img { width: 94%; top: 43% }
+.tile.storage-hdd img { width: 88%; top: 40% }
+.tile.cpu-amd img { width: 68%; top: 40% }
 .tile:hover { background: #e7f0fc }
 .tile:hover img { scale: 1.045 }
 #categories + #results, #results[aria-busy] { margin-top: clamp(32px, 2.6vw, 50px) }
@@ -257,11 +265,13 @@ footer .brand { color: var(--ink); font-size: 19px; margin-right: auto }
   .hero h1 { margin-bottom: 22px }
   .hero .wrap { padding: 36px 0 42px }
   .blueprint { width: 52%; top: 40% }
-  #tiles { grid-template-columns: repeat(3, minmax(0, 1fr)) }
-  .tile { aspect-ratio: 1.45; font-size: 16px; padding-bottom: 5% }
+  #tiles { --visible: 3.5 }
+  .tile { aspect-ratio: 1.45; font-size: 16px; padding-bottom: .6em }
   .tile img { width: 66% }
-  .tile:nth-child(2) img { width: 54% }
-  .tile:nth-child(5) img, .tile:nth-child(6) img { width: 76% }
+  .tile.desktop img { width: 54% }
+  .tile.ram img { width: 76% }
+  .tile.storage-hdd img { width: 72% }
+  .tile.cpu-amd img { width: 50% }
   .specs dl { columns: 1 }
   .detail { gap: 4% }
   .info .controls { gap: 6px }
@@ -322,15 +332,15 @@ footer .brand { color: var(--ink); font-size: 19px; margin-right: auto }
   [role=search] input::placeholder { font-size: 13px }
   .heading { gap: 12px; margin-bottom: 15px }
   h1, h2 { font-size: 21px }
-  #expand { font-size: 13px; gap: 3px }
-  #expand .icon { width: 16px }
   #categories { margin-top: 24px }
   #categories + #results { margin-top: 26px }
   #tiles { gap: 8px }
-  .tile { aspect-ratio: 1; font-size: clamp(12px, 3.3vw, 16px); border-radius: 8px; padding-bottom: 8% }
+  .tile { aspect-ratio: 1; font-size: clamp(12px, 3.3vw, 16px); border-radius: 8px; padding-bottom: .7em }
   .tile img { width: 84% }
-  .tile:nth-child(2) img { width: 74% }
-  .tile:nth-child(5) img, .tile:nth-child(6) img { width: 91% }
+  .tile.desktop img { width: 74% }
+  .tile.ram img { width: 91% }
+  .tile.storage-hdd img { width: 84% }
+  .tile.cpu-amd img { width: 66% }
   .products-heading .controls { width: 100%; gap: 10px }
   .products-heading .controls > * { flex: 1 }
   .sort select { width: 100%; text-align: center }
@@ -351,7 +361,6 @@ footer .brand { color: var(--ink); font-size: 19px; margin-right: auto }
   .brand { font-size: 19px }
   .collections a + a { padding-left: 9px; margin-left: 9px }
   h2 { font-size: 18px }
-  #expand { font-size: 12px }
   .tile { font-size: 11px }
   .info button:not(.tool) { padding-inline: 8px; font-size: 13px }
 }
@@ -376,3 +385,10 @@ footer .brand { color: var(--ink); font-size: 19px; margin-right: auto }
   tr { break-inside: avoid }
 }
 @media (max-width: 560px) { .heading .sheet-link { font-size: 14px; margin-right: 4px } }
+
+.brand-logo { height: 22px; width: auto; max-width: 92px; display: block }
+.shelf .brand-logo { height: 22px; max-width: 72px }
+.shelf.active .brand-logo { background: white; border-radius: 4px; padding: 2px 4px; box-sizing: content-box }
+#brands-menu a { display: flex; align-items: center; min-height: 44px }
+.menu a .brand-logo { height: 24px; max-width: 110px }
+.info > .brand-link .brand-logo { height: 36px; max-width: 140px }

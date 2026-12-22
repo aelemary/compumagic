@@ -1,5 +1,5 @@
 import { prepare } from "./catalog/data.js";
-import { action, categoryUrl, escape, icon, lists, notify, readList } from "./catalog/ui.js";
+import { action, brandLogo, categoryUrl, escape, icon, lists, notify, readList } from "./catalog/ui.js";
 import { renderCatalog, renderComparison } from "./category.js";
 import { renderProduct } from "./product.js";
 import { updateSeo } from "./seo.js";
@@ -67,22 +67,28 @@ function updateCounts() {
   document.querySelector("#compare-count").textContent = lists.compare.length || "";
 }
 
+// One entry per tile and menu link. Processors are split by maker so Intel and AMD each get their own.
+const processors = [["Intel", "Intel Processors", "cpu-intel"], ["AMD", "AMD Processors", "cpu-amd"]];
+
+function destinations(active) {
+  return active.flatMap(c => {
+    if (c.type !== "cpu") return [{ href: categoryUrl(c.type), image: c.type === "storage" ? "storage-hdd" : c.type, label: c.label }];
+    const cpus = products.filter(p => p.type === "cpu");
+    const split = processors.filter(([maker]) => !cpus.length || cpus.some(p => p.brand === maker))
+      .map(([maker, label, image]) => ({ href: categoryUrl("cpu") + "&brand=" + maker, image, label }));
+    const others = cpus.filter(p => !processors.some(([maker]) => maker === p.brand));
+    return others.length ? [...split, { href: categoryUrl("cpu"), image: "cpu", label: split.length ? "Other Processors" : c.label }] : split;
+  });
+}
+
 function renderCategories(active) {
+  const items = destinations(active);
   document.querySelector("#catalog-menu").innerHTML = '<a href="/category.html">All products</a><a href="/sheet.html">Spreadsheet view</a>' +
-    active.map(c => `<a href="${categoryUrl(c.type)}">${c.label}</a>`).join("");
+    items.map(c => `<a href="${c.href}">${c.label}</a>`).join("");
   if (page !== "home") return;
-  const expand = document.querySelector("#expand");
-  const tiles = document.querySelector("#tiles");
-  const expanded = expand.getAttribute("aria-expanded") === "true";
-  expand.hidden = active.length <= 6;
-  expand.innerHTML = expanded ? "Show fewer " + icon("down") : "All categories " + icon("arrow");
-  expand.onclick = () => {
-    expand.setAttribute("aria-expanded", String(!expanded));
-    renderCategories(active);
-  };
-  tiles.innerHTML = (expanded ? active : active.slice(0, 6)).map(c =>
-    `<a class="tile" href="${categoryUrl(c.type)}">
-      <img src="/catalog/${c.type}.webp" alt="" width="180" height="180">${c.label}</a>`).join("");
+  document.querySelector("#tiles").innerHTML = items.map(c =>
+    `<a class="tile ${c.image}" href="${c.href}">
+      <img src="/catalog/${c.image}.webp" alt="" width="180" height="180">${c.label}</a>`).join("");
 }
 
 function display() {
@@ -107,7 +113,7 @@ async function load() {
   }
   const brands = [...new Set(products.map(p => p.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   document.querySelector("#brands-menu").innerHTML = brands.map(name =>
-    `<a href="/category.html?brand=${encodeURIComponent(name)}">${escape(name)}</a>`).join("") || "No brands listed";
+    `<a href="/category.html?brand=${encodeURIComponent(name)}" aria-label="${escape(name)}">${brandLogo(name)}</a>`).join("") || "No brands listed";
   const active = categories.filter(c => products.some(p => p.type === c.type));
   renderCategories(active);
   if (page === "home" && !active.length) document.querySelector("#categories").hidden = true;

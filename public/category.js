@@ -1,5 +1,5 @@
 import { groups, matches } from "./catalog/data.js";
-import { action, breadcrumbs, empty, escape, icon, lists, partNumber, photo, productUrl } from "./catalog/ui.js";
+import { action, brandLogo, breadcrumbs, empty, escape, icon, lists, partNumber, photo, productUrl } from "./catalog/ui.js";
 
 const params = new URLSearchParams(location.search);
 const get = key => (params.get(key) || "").trim();
@@ -29,8 +29,8 @@ function filters(products, categories, type) {
 // Clickable sub-group and brand buttons for one category.
 function shelves(products, type) {
   const inType = products.filter(p => p.type === type);
-  const button = (label, count, changes, active) => `<a class="shelf${active ? " active" : ""}" href="${urlWith(changes)}"
-    ${active ? 'aria-current="true"' : ""}>${escape(label)}<span>${count}</span></a>`;
+  const button = (label, count, changes, active, content = escape(label)) => `<a class="shelf${active ? " active" : ""}" href="${urlWith(changes)}"
+    ${active ? 'aria-current="true"' : ""} aria-label="${escape(label)} (${count})">${content}<span>${count}</span></a>`;
   const row = (label, items) => `<nav class="shelves" aria-label="${label}"><b>${label}</b>${items.join("")}</nav>`;
   const rows = [];
   if (groups[type]) {
@@ -41,7 +41,7 @@ function shelves(products, type) {
   const pool = inType.filter(p => !get("group") || p.group === get("group"));
   const brands = [...new Set(pool.map(p => p.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   if (brands.length > 1 || get("brand")) rows.push(row("Brand", [button("All", pool.length, { brand: "" }, !get("brand")),
-    ...brands.map(b => button(b, pool.filter(p => p.brand === b).length, { brand: b }, get("brand") === b))]));
+    ...brands.map(b => button(b, pool.filter(p => p.brand === b).length, { brand: b }, get("brand") === b, brandLogo(b)))]));
   return rows.length ? `<div class="shelf-rows">${rows.join("")}</div>` : "";
 }
 
@@ -93,7 +93,7 @@ export function renderCatalog(root, products, categories, home) {
   const category = categories.find(c => c.type === type);
   const sort = get("sort");
   const query = get("search");
-  const heading = saved ? "Saved products" : query ? "Search results" : category?.label || get("brand") || "All products";
+  const heading = saved ? "Saved products" : query ? "Search results" : (type === "cpu" && get("brand") ? get("brand") + " Processors" : category?.label) || get("brand") || "All products";
   const fields = Object.keys(fieldNames).filter(key => get(key));
   const groupList = groups[type] || [];
   const group = groupList.find(([key]) => key === get("group"));

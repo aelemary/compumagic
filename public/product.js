@@ -1,4 +1,4 @@
-import { action, breadcrumbs, empty, escape, icon, identifierLabel, partNumber, photo } from "./catalog/ui.js";
+import { action, brandLogo, breadcrumbs, empty, escape, icon, identifierLabel, partNumber, photo } from "./catalog/ui.js";
 import { productTable } from "./category.js";
 
 export function renderProduct(root, products, id) {
@@ -25,7 +25,7 @@ export function renderProduct(root, products, id) {
           `<button aria-label="View image ${i + 1}" aria-pressed="${!i}">${photo(p, i)}</button>`).join("")}</div>` : ""}
       </div>
       <div class="info">
-        <a href="/category.html?brand=${encodeURIComponent(p.brand)}">${escape(p.brand)}</a>
+        <a class="brand-link" href="/category.html?brand=${encodeURIComponent(p.brand)}">${brandLogo(p.brand)}</a>
         <h1>${escape(p.name)}</h1>
         <div class="identifier">${identifierLabel(p)} &nbsp;${partNumber(p)}</div>
         ${headerFields.map(([key, value]) => `<div class="identifier">${escape(headerLabels[key])} &nbsp;<span class="part">${escape(value)}</span></div>`).join("")}
