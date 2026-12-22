@@ -11,6 +11,10 @@ export function renderProduct(root, products, id) {
   const category = window.getCatalogCategory(p.type);
   const related = products.filter(item => item.type === p.type && item.id !== p.id).slice(0, 3);
   const description = p.description?.trim();
+  // Identifiers the shop keeps for each item sit with the part number, not deep in the specs table.
+  const headerLabels = { "Dell part number (DP/N)": "Part number", "Model number": "Model number", "Stock list name": "Stock list name" };
+  const headerFields = p.fields.filter(([key]) => key in headerLabels);
+  const specFields = p.fields.filter(([key]) => !(key in headerLabels));
   root.innerHTML = `
     ${breadcrumbs(p.name, category)}
     <article class="detail">
@@ -23,6 +27,7 @@ export function renderProduct(root, products, id) {
         <a href="/category.html?brand=${encodeURIComponent(p.brand)}">${escape(p.brand)}</a>
         <h1>${escape(p.name)}</h1>
         <div class="identifier">${identifierLabel(p)} &nbsp;${partNumber(p)}</div>
+        ${headerFields.map(([key, value]) => `<div class="identifier">${escape(headerLabels[key])} &nbsp;<span class="part">${escape(value)}</span></div>`).join("")}
         <p>${escape(p.summary || (p.name === p.title ? "" : p.title))}</p>
         <div class="controls">${action(p, "saved", true)}${action(p, "compare", true)}
           <button class="button" id="print" aria-label="Print specifications" title="Print specifications">${icon("print")}</button>
@@ -30,7 +35,7 @@ export function renderProduct(root, products, id) {
       </div>
     </article>
     <section class="specs"><h2>Technical specifications</h2>
-      <dl>${[["Category", category.label], ["Manufacturer", p.brand], ...p.fields].filter(([, value]) => value)
+      <dl>${[["Category", category.label], ["Manufacturer", p.brand], ...specFields].filter(([, value]) => value)
         .map(([key, value]) => `<div><dt>${escape(key)}</dt><dd>${escape(value)}</dd></div>`).join("")}</dl>
       ${p.name !== p.title || (description && description !== p.title) ? `<details>
         <summary>Full product description ${icon("down")}</summary>
