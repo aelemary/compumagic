@@ -29,7 +29,7 @@ for (const slug of ["acer", "adata", "alienware", "amd", "apacer", "asus", "dell
 
 export function brandLogo(name) {
   const slug = String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  if (icons.has(slug)) return `<span class="brand-mark"><img src="/brands/${slug}.png" alt="">${escape(name)}</span>`;
+  if (icons.has(slug)) return `<span class="brand-iconname"><img src="/brands/${slug}.png" alt="">${escape(name)}</span>`;
   return logos[slug] ? `<img class="brand-logo" src="/brands/${slug}.${logos[slug]}" alt="${escape(name)}">` : escape(name);
 }
 

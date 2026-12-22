@@ -28,12 +28,12 @@ function filters(products, categories, type) {
 
 // Clickable sub-group and brand buttons for one category.
 function shelves(products, type) {
-  const inType = products.filter(p => p.type === type);
+  const inType = type ? products.filter(p => p.type === type) : products;
   const button = (label, count, changes, active, content = escape(label)) => `<a class="shelf${active ? " active" : ""}" href="${urlWith(changes)}"
     ${active ? 'aria-current="true"' : ""} aria-label="${escape(label)} (${count})">${content}<span>${count}</span></a>`;
   const row = (label, items) => `<nav class="shelves" aria-label="${label}"><b>${label}</b>${items.join("")}</nav>`;
   const rows = [];
-  if (groups[type]) {
+  if (type && groups[type]) {
     const present = groups[type].filter(([key]) => inType.some(p => p.group === key));
     rows.push(row("Type", [button("All", inType.length, { group: "" }, !get("group")),
       ...present.map(([key, label]) => button(label, inType.filter(p => p.group === key).length, { group: key }, get("group") === key))]));
@@ -127,7 +127,7 @@ export function renderCatalog(root, products, categories, home) {
     </div>
     ${chips.length ? `<div class="chips">${chips.map(([key, label]) => `<a href="${urlWith({ [key]: "" })}"
       aria-label="Remove ${escape(label)}">${escape(label)}${icon("close")}</a>`).join("")}</div>` : ""}
-    ${category && !saved && !query ? shelves(products, type) : ""}
+    ${!saved && !query ? shelves(products, category ? type : "") : ""}
     ${filters(products, categories, type)}
     ${slice.length ? productTable(slice) + pagination(page, filtered.length) :
       saved && !lists.saved.length ? empty("No saved products yet", "Use the bookmark on a product to save it on this device.") :

@@ -2,7 +2,7 @@ const API_BASE = "/api";
 const state = {
   catalog: [],
 };
-const CATEGORY_ORDER = (window.CATALOG_CATEGORIES || []).map((category) => category.type);
+const CATEGORY_ORDER = (window.CATALOG_CATEGORIES || []).filter((category) => !category.hidden).map((category) => category.type);
 
 async function fetchJSON(url, options = {}) {
   const res = await fetch(url, { credentials: "include", ...options });

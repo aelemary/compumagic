@@ -6,11 +6,12 @@ window.CATALOG_CATEGORIES = [
   { type: "motherboard", label: "Motherboards", singular: "Motherboard" },
   { type: "ram", label: "Memory", singular: "Memory" },
   { type: "monitor", label: "Monitors", singular: "Monitor" },
-  { type: "printer", label: "Printers", singular: "Printer" },
   { type: "desktop", label: "Desktops", singular: "Desktop" },
   { type: "power", label: "Power", singular: "Power" },
-  { type: "accessory", label: "Accessories", singular: "Accessory" },
+  // Hidden from the category lists; these products still show under "All".
+  { type: "accessory", label: "Accessories", singular: "Accessory", hidden: true },
   { type: "other", label: "Other Products", singular: "Product" },
+  { type: "printer", label: "Printers", singular: "Printer" },
 ];
 
 window.getCatalogCategory = (type) => {

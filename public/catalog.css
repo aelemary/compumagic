@@ -144,6 +144,7 @@ h1, h2 { font-size: clamp(24px, 1.95vw, 32px); line-height: 1.2; letter-spacing:
 .tile.ram img { width: 94%; top: 43% }
 .tile.storage-hdd img { width: 88%; top: 40% }
 .tile.cpu-amd img { width: 68%; top: 40% }
+.tile.cpu-intel img { width: 82%; top: 41% }
 .tile:hover { background: #e7f0fc }
 .tile:hover img { scale: 1.045 }
 #categories + #results, #results[aria-busy] { margin-top: clamp(32px, 2.6vw, 50px) }
@@ -272,6 +273,7 @@ footer .brand { color: var(--ink); font-size: 19px; margin-right: auto }
   .tile.ram img { width: 76% }
   .tile.storage-hdd img { width: 72% }
   .tile.cpu-amd img { width: 50% }
+  .tile.cpu-intel img { width: 62% }
   .specs dl { columns: 1 }
   .detail { gap: 4% }
   .info .controls { gap: 6px }
@@ -341,6 +343,7 @@ footer .brand { color: var(--ink); font-size: 19px; margin-right: auto }
   .tile.ram img { width: 91% }
   .tile.storage-hdd img { width: 84% }
   .tile.cpu-amd img { width: 66% }
+  .tile.cpu-intel img { width: 80% }
   .products-heading .controls { width: 100%; gap: 10px }
   .products-heading .controls > * { flex: 1 }
   .sort select { width: 100%; text-align: center }
@@ -392,7 +395,12 @@ footer .brand { color: var(--ink); font-size: 19px; margin-right: auto }
 #brands-menu a { display: flex; align-items: center; min-height: 44px }
 .menu a .brand-logo { height: 24px; max-width: 110px }
 .info > .brand-link .brand-logo { height: 36px; max-width: 140px }
-.brand-mark { display: inline-flex; align-items: center; gap: 7px; font-weight: 640 }
-.brand-mark img { height: 22px; width: 22px; border-radius: 4px; object-fit: contain }
-.info > .brand-link .brand-mark img { height: 30px; width: 30px }
-.info > .brand-link .brand-mark { font-size: 20px }
+.brand-iconname { display: inline-flex; align-items: center; gap: 7px; font-weight: 640 }
+.brand-iconname img { height: 22px; width: 22px; border-radius: 4px; object-fit: contain }
+.info > .brand-link .brand-iconname img { height: 30px; width: 30px }
+.info > .brand-link .brand-iconname { font-size: 20px }
+@media (max-width: 560px) {
+  .shelves { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter) }
+  .shelves::-webkit-scrollbar { display: none }
+  .shelves > * { flex: none }
+}

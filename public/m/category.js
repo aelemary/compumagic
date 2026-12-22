@@ -3,7 +3,11 @@ const state = {
   products: [],
   companies: [],
   initialType: "",
+  brandId: "",
 };
+
+// Logo markup for a brand name; plain text until the shared catalog module has loaded.
+let brandLogo = (name) => escapeHtml(name);
 
 async function fetchJSON(url, options = {}) {
   const res = await fetch(url, { credentials: "include", ...options });
@@ -100,7 +104,7 @@ function createProductTile(product) {
 function populateCategorySelect() {
   const select = document.getElementById("filter-category");
   if (!select) return;
-  (window.CATALOG_CATEGORIES || []).forEach((category) => {
+  (window.CATALOG_CATEGORIES || []).filter((category) => !category.hidden).forEach((category) => {
     const option = document.createElement("option");
     option.value = category.type;
     option.textContent = category.label;
@@ -122,9 +126,31 @@ function populateCompanySelect() {
 function readFilters() {
   const form = document.getElementById("category-filter-form");
   const data = form ? Object.fromEntries(new FormData(form).entries()) : {};
-  return Object.fromEntries(
+  const filters = Object.fromEntries(
     Object.entries(data).map(([key, value]) => [key, typeof value === "string" ? value.trim() : value])
   );
+  filters.companyId = state.brandId;
+  return filters;
+}
+
+// Brand buttons sit above the filter form so a brand is one tap away.
+function renderBrandRow(filters) {
+  const panel = document.getElementById("brand-panel");
+  const row = document.getElementById("brand-row");
+  if (!panel || !row) return;
+  const inCategory = state.products.filter((product) => {
+    const type = window.getCatalogCategory(product.type).type;
+    return (!filters.category || type === filters.category) && product.companyId && product.company?.name;
+  });
+  const brands = new Map();
+  inCategory.forEach((product) => brands.set(product.companyId, product.company.name));
+  if (state.brandId && !brands.has(state.brandId)) state.brandId = "";
+  panel.hidden = brands.size < 2;
+  const sorted = [...brands].sort((a, b) => a[1].localeCompare(b[1]));
+  const button = (id, name, content) =>
+    `<button type="button" class="brand-chip${state.brandId === id ? " active" : ""}" data-brand="${escapeHtml(id)}"
+      aria-pressed="${state.brandId === id}" aria-label="${escapeHtml(name)}">${content}</button>`;
+  row.innerHTML = button("", "All brands", "All") + sorted.map(([id, name]) => button(id, name, brandLogo(name))).join("");
 }
 
 function filterProducts(products, filters) {
@@ -167,7 +193,8 @@ function renderProducts() {
   const empty = document.getElementById("category-empty");
   if (!results) return;
   const filters = readFilters();
-  const filtered = filterProducts(state.products, filters);
+  renderBrandRow(filters);
+  const filtered = filterProducts(state.products, readFilters());
   results.innerHTML = "";
   if (!filtered.length) {
     if (empty) empty.hidden = false;
@@ -200,6 +227,7 @@ async function init() {
   try {
     // Falls back to plain substring search if the shared module cannot load.
     await import("/catalog/search.mjs").then((module) => { matchesQuery = module.matches; }).catch(() => {});
+    await import("/catalog/ui.js").then((module) => { brandLogo = module.brandLogo; }).catch(() => {});
     const [products, companies] = await Promise.all([
       fetchJSON(`${API_BASE}/products`),
       fetchJSON(`${API_BASE}/companies`).catch(() => []),
@@ -213,6 +241,15 @@ async function init() {
     const status = document.getElementById("category-status");
     if (status) status.innerHTML = `<div class="toast error">Could not load catalog data.</div>`;
   }
+  const brandRow = document.getElementById("brand-row");
+  if (brandRow) {
+    brandRow.addEventListener("click", (event) => {
+      const chip = event.target.closest("[data-brand]");
+      if (!chip) return;
+      state.brandId = chip.dataset.brand;
+      renderProducts();
+    });
+  }
   if (form) {
     form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -222,6 +259,7 @@ async function init() {
   if (resetButton && form) {
     resetButton.addEventListener("click", () => {
       form.reset();
+      state.brandId = "";
       if (state.initialType) {
         const select = document.getElementById("filter-category");
         if (select) select.value = state.initialType;

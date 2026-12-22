@@ -620,3 +620,17 @@ footer a {
     transition: none !important;
   }
 }
+
+.brand-panel[hidden] { display: none }
+.brand-row { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.4rem; scrollbar-width: none; margin-inline: -0.25rem; padding-inline: 0.25rem }
+.brand-row::-webkit-scrollbar { display: none }
+.brand-chip {
+  flex: none; min-height: 44px; min-width: 56px; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  padding: 0.35rem 0.9rem; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--accent-strong);
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.brand-chip.active { background: var(--accent); border-color: var(--accent); color: #fff }
+.brand-chip.active .brand-logo { background: #fff; border-radius: 4px; padding: 3px 5px }
+.brand-chip .brand-logo { height: 24px; max-width: 96px; width: auto; display: block }
+.brand-chip .brand-iconname { display: inline-flex; align-items: center; gap: 6px }
+.brand-chip .brand-iconname img { height: 22px; width: 22px; border-radius: 4px }
