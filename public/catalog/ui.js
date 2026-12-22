@@ -21,11 +21,13 @@ export function icon(name) {
 }
 
 // Brands with a logo file in /brands. Anything else falls back to the plain name.
-const logos = new Set(["acer", "alienware", "amd", "asus", "dell", "hp", "intel", "lenovo", "msi", "samsung", "sandisk", "westerndigital"]);
+const logos = { twinmos: "webp" };
+for (const slug of ["acer", "adata", "alienware", "amd", "apacer", "asus", "dell", "hp", "intel", "kingston", "lenovo", "lexar",
+  "msi", "samsung", "sandisk", "transcend", "westerndigital"]) logos[slug] = "svg";
 
 export function brandLogo(name) {
   const slug = String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  return logos.has(slug) ? `<img class="brand-logo" src="/brands/${slug}.svg" alt="${escape(name)}">` : escape(name);
+  return logos[slug] ? `<img class="brand-logo" src="/brands/${slug}.${logos[slug]}" alt="${escape(name)}">` : escape(name);
 }
 
 export function categoryUrl(type) {

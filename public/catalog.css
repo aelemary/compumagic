@@ -387,7 +387,7 @@ footer .brand { color: var(--ink); font-size: 19px; margin-right: auto }
 @media (max-width: 560px) { .heading .sheet-link { font-size: 14px; margin-right: 4px } }
 
 .brand-logo { height: 22px; width: auto; max-width: 92px; display: block }
-.shelf .brand-logo { height: 22px; max-width: 72px }
+.shelf .brand-logo { height: 22px; max-width: 110px }
 .shelf.active .brand-logo { background: white; border-radius: 4px; padding: 2px 4px; box-sizing: content-box }
 #brands-menu a { display: flex; align-items: center; min-height: 44px }
 .menu a .brand-logo { height: 24px; max-width: 110px }
