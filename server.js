@@ -971,28 +971,21 @@ function mapUser(record) {
   };
 }
 
-function filterProducts(products, filters) {
+// Same matching as the catalog pages (synonyms, plurals, spacing, typos).
+const searchModule = import("./public/catalog/search.mjs");
+searchModule.catch(() => {});
+
+async function filterProducts(products, filters) {
+  const { matches } = await searchModule;
   const normalizedCategory = normalizeProductType(filters.category || filters.type || "");
   return products.filter((product) => {
-    const search = filters.search?.toLowerCase() || "";
     const companyName = product.company?.name || "";
-    const title = product.title || "";
-    const matchesSearch =
-      !search ||
-      title.toLowerCase().includes(search) ||
-      product.partNumber.toLowerCase().includes(search) ||
-      (product.shortName || "").toLowerCase().includes(search) ||
-      (product.description || "").toLowerCase().includes(search) ||
-      companyName.toLowerCase().includes(search) ||
-      (product.type || "").toLowerCase().includes(search) ||
-      (product.gpu || "").toLowerCase().includes(search) ||
-      (product.cpu || "").toLowerCase().includes(search) ||
-      (product.ram || "").toLowerCase().includes(search) ||
-      (product.storage || "").toLowerCase().includes(search) ||
-      (product.display || "").toLowerCase().includes(search) ||
-      Object.values(product.specs || {}).some((value) =>
-        String(value || "").toLowerCase().includes(search)
-      );
+    const searchText = [
+      product.title, product.shortName, product.description, companyName, product.type,
+      product.gpu, product.cpu, product.ram, product.storage, product.display,
+      ...Object.values(product.specs || {}),
+    ].filter(Boolean).join(" ").toLowerCase();
+    const matchesSearch = !filters.search || matches({ search: searchText, part: product.partNumber || "" }, filters.search);
     const matchesCompany = !filters.companyId || product.companyId === filters.companyId;
     const matchesCategory =
       !normalizedCategory || normalizeProductType(product.type) === normalizedCategory;
@@ -1287,7 +1280,7 @@ async function handleApi(req, res, pathname, searchParams) {
             category,
             companyId,
           });
-          const results = filterProducts(products, {
+          const results = await filterProducts(products, {
             search: searchParams.get("search") || "",
             companyId,
             category,
@@ -1790,4 +1783,5 @@ if (require.main === module) {
 
 server.mapProduct = mapProduct;
 server.inferTitleSpecs = inferTitleSpecs;
+server.filterProducts = filterProducts;
 module.exports = server;

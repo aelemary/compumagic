@@ -53,6 +53,19 @@ function getProductText(product) {
     .toLowerCase();
 }
 
+// Shared with the desktop catalog; loaded before the first render (see init).
+let matchesQuery = (record, query) => record.search.includes(query.toLowerCase());
+const searchRecords = new WeakMap();
+
+function productMatchesSearch(product, query) {
+  let record = searchRecords.get(product);
+  if (!record) {
+    record = { search: getProductText(product), part: product.partNumber || "" };
+    searchRecords.set(product, record);
+  }
+  return matchesQuery(record, query);
+}
+
 function includesText(value, search) {
   if (!search) return true;
   return String(value || "").toLowerCase().includes(search);
@@ -115,14 +128,14 @@ function readFilters() {
 }
 
 function filterProducts(products, filters) {
-  const search = (filters.search || "").toLowerCase();
+  const search = filters.search || "";
   const min = filters.priceMin ? Number(filters.priceMin) : null;
   const max = filters.priceMax ? Number(filters.priceMax) : null;
   return products.filter((product) => {
     const type = window.getCatalogCategory(product.type).type;
     if (filters.category && type !== filters.category) return false;
     if (filters.companyId && product.companyId !== filters.companyId) return false;
-    if (search && !getProductText(product).includes(search)) return false;
+    if (search && !productMatchesSearch(product, search)) return false;
     if (min != null && Number(product.price || 0) < min) return false;
     if (max != null && Number(product.price || 0) > max) return false;
     if (!includesText(product.cpu || product.specs?.cpu || product.description, filters.cpu?.toLowerCase())) return false;
@@ -185,6 +198,8 @@ async function init() {
   const form = document.getElementById("category-filter-form");
   const resetButton = document.getElementById("filter-reset");
   try {
+    // Falls back to plain substring search if the shared module cannot load.
+    await import("/catalog/search.mjs").then((module) => { matchesQuery = module.matches; }).catch(() => {});
     const [products, companies] = await Promise.all([
       fetchJSON(`${API_BASE}/products`),
       fetchJSON(`${API_BASE}/companies`).catch(() => []),

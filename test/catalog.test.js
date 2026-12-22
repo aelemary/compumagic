@@ -43,9 +43,21 @@ test("individual listing and manual values take precedence over model-wide optio
 });
 
 test("search tolerates synonyms, plurals, spacing and typos", async () => {
-  const source = require("node:fs").readFileSync(require.resolve("../public/catalog/data.js"), "utf8");
-  const { prepare, matches } = await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
-  const laptop = prepare({ type: "laptop", title: "Lenovo ThinkPad Laptop Core i7 RTX 3060 16GB", partNumber: "21K3", company: { name: "Lenovo" } });
+  const { matches } = await import("../public/catalog/search.mjs");
+  const laptop = { search: "lenovo thinkpad laptop core i7 rtx 3060 16gb lenovo 21k3", part: "21K3" };
   for (const q of ["notebook", "laptops", "lenvo", "thinkpd lenovo", "corei7", "rtx3060", "21k3", "lenovo 16gb"]) assert.ok(matches(laptop, q), q);
   for (const q of ["rtx 4060", "printer", "lenovo printer"]) assert.ok(!matches(laptop, q), q);
+});
+
+test("api search uses the same tolerant matching", async () => {
+  const products = [
+    mapProduct({ title: "Lenovo ThinkPad Laptop Core i7", part_number: "21K3" }, "laptop"),
+    mapProduct({ title: "Samsung 1TB NVMe SSD", part_number: "MZ-V9" }, "storage"),
+  ];
+  const find = async search => (await require("../server.js").filterProducts(products, { search })).map(p => p.partNumber);
+  assert.deepEqual(await find("notebooks"), ["21K3"]);
+  assert.deepEqual(await find("samsng ssds"), ["MZ-V9"]);
+  assert.deepEqual(await find("mz v9"), ["MZ-V9"]);
+  assert.deepEqual(await find("printer"), []);
+  assert.equal((await find("")).length, 2);
 });
