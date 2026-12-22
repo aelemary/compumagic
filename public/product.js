@@ -12,9 +12,10 @@ export function renderProduct(root, products, id) {
   const related = products.filter(item => item.type === p.type && item.id !== p.id).slice(0, 3);
   const description = p.description?.trim();
   // Identifiers the shop keeps for each item sit with the part number, not deep in the specs table.
-  const headerLabels = { "Dell part number (DP/N)": "Part number", "Model number": "Model number", "Stock list name": "Stock list name" };
+  const headerLabels = { "Dell part number (DP/N)": "Part number", "Model number": "Model number" };
+  const stockName = p.fields.find(([key]) => key === "Stock list name");
   const headerFields = Object.keys(headerLabels).map(key => p.fields.find(([label]) => label === key)).filter(Boolean);
-  const specFields = p.fields.filter(([key]) => !(key in headerLabels));
+  const specFields = p.fields.filter(([key]) => !(key in headerLabels) && key !== "Stock list name");
   root.innerHTML = `
     ${breadcrumbs(p.name, category)}
     <article class="detail">
@@ -35,7 +36,7 @@ export function renderProduct(root, products, id) {
       </div>
     </article>
     <section class="specs"><h2>Technical specifications</h2>
-      <dl>${[["Category", category.label], ["Manufacturer", p.brand], ...specFields].filter(([, value]) => value)
+      <dl>${[["Category", category.label], ["Manufacturer", p.brand], ...(stockName ? [stockName] : []), ...specFields].filter(([, value]) => value)
         .map(([key, value]) => `<div><dt>${escape(key)}</dt><dd>${escape(value)}</dd></div>`).join("")}</dl>
       ${p.name !== p.title || (description && description !== p.title) ? `<details>
         <summary>Full product description ${icon("down")}</summary>
