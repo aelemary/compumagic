@@ -21,7 +21,7 @@ export function icon(name) {
 }
 
 // Brands with a logo file in /brands. Anything else falls back to the plain name.
-const logos = { twinmos: "webp" };
+const logos = { twinmos: "webp", hiksemi: "png" };
 // Brands where only a square icon is available: the icon is shown beside the name.
 const icons = new Set(["addlink", "crucial"]);
 for (const slug of ["acer", "adata", "alienware", "amd", "apacer", "asus", "dell", "hp", "intel", "kingston", "lenovo", "lexar",
