@@ -22,11 +22,14 @@ export function icon(name) {
 
 // Brands with a logo file in /brands. Anything else falls back to the plain name.
 const logos = { twinmos: "webp" };
+// Brands where only a square icon is available: the icon is shown beside the name.
+const icons = new Set(["addlink", "crucial"]);
 for (const slug of ["acer", "adata", "alienware", "amd", "apacer", "asus", "dell", "hp", "intel", "kingston", "lenovo", "lexar",
   "msi", "samsung", "sandisk", "transcend", "westerndigital"]) logos[slug] = "svg";
 
 export function brandLogo(name) {
   const slug = String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (icons.has(slug)) return `<span class="brand-mark"><img src="/brands/${slug}.png" alt="">${escape(name)}</span>`;
   return logos[slug] ? `<img class="brand-logo" src="/brands/${slug}.${logos[slug]}" alt="${escape(name)}">` : escape(name);
 }
 

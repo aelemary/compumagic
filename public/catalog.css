@@ -392,3 +392,7 @@ footer .brand { color: var(--ink); font-size: 19px; margin-right: auto }
 #brands-menu a { display: flex; align-items: center; min-height: 44px }
 .menu a .brand-logo { height: 24px; max-width: 110px }
 .info > .brand-link .brand-logo { height: 36px; max-width: 140px }
+.brand-mark { display: inline-flex; align-items: center; gap: 7px; font-weight: 640 }
+.brand-mark img { height: 22px; width: 22px; border-radius: 4px; object-fit: contain }
+.info > .brand-link .brand-mark img { height: 30px; width: 30px }
+.info > .brand-link .brand-mark { font-size: 20px }
