@@ -41,3 +41,11 @@ test("individual listing and manual values take precedence over model-wide optio
   assert.equal(product.specs.Memory, "16GB DDR5");
   assert.equal(product.specs.Storage, "1TB");
 });
+
+test("search tolerates synonyms, plurals, spacing and typos", async () => {
+  const source = require("node:fs").readFileSync(require.resolve("../public/catalog/data.js"), "utf8");
+  const { prepare, matches } = await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
+  const laptop = prepare({ type: "laptop", title: "Lenovo ThinkPad Laptop Core i7 RTX 3060 16GB", partNumber: "21K3", company: { name: "Lenovo" } });
+  for (const q of ["notebook", "laptops", "lenvo", "thinkpd lenovo", "corei7", "rtx3060", "21k3", "lenovo 16gb"]) assert.ok(matches(laptop, q), q);
+  for (const q of ["rtx 4060", "printer", "lenovo printer"]) assert.ok(!matches(laptop, q), q);
+});
