@@ -13,7 +13,7 @@ export function renderProduct(root, products, id) {
   const description = p.description?.trim();
   // Identifiers the shop keeps for each item sit with the part number, not deep in the specs table.
   const headerLabels = { "Dell part number (DP/N)": "Part number", "Model number": "Model number", "Stock list name": "Stock list name" };
-  const headerFields = p.fields.filter(([key]) => key in headerLabels);
+  const headerFields = Object.keys(headerLabels).map(key => p.fields.find(([label]) => label === key)).filter(Boolean);
   const specFields = p.fields.filter(([key]) => !(key in headerLabels));
   root.innerHTML = `
     ${breadcrumbs(p.name, category)}
