@@ -39,7 +39,8 @@ function shelves(products, type) {
       ...present.map(([key, label]) => button(label, inType.filter(p => p.group === key).length, { group: key }, get("group") === key))]));
   }
   const pool = inType.filter(p => !get("group") || p.group === get("group"));
-  const brands = [...new Set(pool.map(p => p.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const count = name => pool.filter(p => p.brand === name).length;
+  const brands = [...new Set(pool.map(p => p.brand).filter(Boolean))].sort((a, b) => count(b) - count(a) || a.localeCompare(b));
   if (brands.length > 1 || get("brand")) rows.push(row("Brand", [button("All", pool.length, { brand: "" }, !get("brand")),
     ...brands.map(b => button(b, pool.filter(p => p.brand === b).length, { brand: b }, get("brand") === b, brandLogo(b)))]));
   return rows.length ? `<div class="shelf-rows">${rows.join("")}</div>` : "";

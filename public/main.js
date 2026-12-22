@@ -111,7 +111,8 @@ async function load() {
     }
     return;
   }
-  const brands = [...new Set(products.map(p => p.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const total = name => products.filter(p => p.brand === name).length;
+  const brands = [...new Set(products.map(p => p.brand).filter(Boolean))].sort((a, b) => total(b) - total(a) || a.localeCompare(b));
   document.querySelector("#brands-menu").innerHTML = brands.map(name =>
     `<a href="/category.html?brand=${encodeURIComponent(name)}" aria-label="${escape(name)}">${brandLogo(name)}</a>`).join("") || "No brands listed";
   const active = categories.filter(c => products.some(p => p.type === c.type));
