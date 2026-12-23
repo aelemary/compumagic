@@ -22,7 +22,6 @@ function shell() {
         <details><summary>Brands ${icon("down")}</summary><div class="menu" id="brands-menu">Loading brands…</div></details>
       </nav>
       <div id="search" class="header-search"></div>
-      <nav class="cat-pills" id="cat-pills" aria-label="Categories" hidden></nav>
       <nav class="collections" aria-label="Product lists">
         <a href="/category.html?list=compare">${icon("compare")}<span>Compare</span><b id="compare-count"></b></a>
         <a href="/category.html?list=saved">${icon("saved")}<span>Saved</span><b id="saved-count"></b></a>
@@ -86,19 +85,7 @@ function renderCategories(active) {
   const items = destinations(active);
   document.querySelector("#catalog-menu").innerHTML = '<a href="/category.html">All products</a><a href="/sheet.html">Spreadsheet view</a>' +
     items.map(c => `<a href="${c.href}">${c.label}</a>`).join("");
-  const pills = document.querySelector("#cat-pills");
-  if (page !== "home") {
-    const type = params.get("type") === "hdd" ? "storage" : params.get("type");
-    const current = href => {
-      const u = new URL(href, location.origin);
-      return !params.get("list") && !params.get("search") && u.searchParams.get("type") === type &&
-        (u.searchParams.get("brand") || "") === (type === "cpu" ? params.get("brand") || "" : "");
-    };
-    pills.innerHTML = items.map(c => `<a class="pill${current(c.href) ? " active" : ""}" href="${c.href}"${current(c.href) ? ' aria-current="page"' : ""}>${c.label}</a>`).join("");
-    pills.hidden = false;
-    pills.querySelector(".active")?.scrollIntoView({ block: "nearest", inline: "center" });
-    return;
-  }
+  if (page !== "home") return;
   document.querySelector("#tiles").innerHTML = items.map(c =>
     `<a class="tile ${c.image}" href="${c.href}">
       <img src="/catalog/${c.image}.webp" alt="" width="180" height="180">${c.label}</a>`).join("");

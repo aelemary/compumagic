@@ -26,10 +26,10 @@ export function renderProduct(root, products, id) {
       </div>
       <div class="info">
         <a class="brand-link" href="/category.html?brand=${encodeURIComponent(p.brand)}">${brandLogo(p.brand)}</a>
-        <h1>${escape(p.title)}</h1>
+        <h1>${escape(p.name)}</h1>
         <div class="identifier">${identifierLabel(p)} &nbsp;${partNumber(p)}</div>
         ${headerFields.map(([key, value]) => `<div class="identifier">${escape(headerLabels[key])} &nbsp;<span class="part">${escape(value)}</span></div>`).join("")}
-        <p>${escape(p.summary || "")}</p>
+        <p>${escape(p.summary || (p.name === p.title ? "" : p.title))}</p>
         <div class="controls">${action(p, "saved", true)}${action(p, "compare", true)}
           <button class="button" id="print" aria-label="Print specifications" title="Print specifications">${icon("print")}</button>
         </div>
@@ -38,8 +38,9 @@ export function renderProduct(root, products, id) {
     <section class="specs"><h2>Technical specifications</h2>
       <dl>${[["Category", category.label], ["Manufacturer", p.brand], ...(stockName ? [stockName] : []), ...specFields].filter(([, value]) => value)
         .map(([key, value]) => `<div><dt>${escape(key)}</dt><dd>${escape(value)}</dd></div>`).join("")}</dl>
-      ${description && description !== p.title ? `<details>
+      ${p.name !== p.title || (description && description !== p.title) ? `<details>
         <summary>Full product description ${icon("down")}</summary>
+        ${p.name !== p.title ? `<p>${escape(p.title)}</p>` : ""}
         ${description && description !== p.title ? `<p>${escape(description)}</p>` : ""}</details>` : ""}
     </section>
     ${related.length ? `<section class="related"><h2>Similar products</h2>${productTable(related)}</section>` : ""}`;
