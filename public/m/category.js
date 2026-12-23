@@ -146,7 +146,8 @@ function renderBrandRow(filters) {
   inCategory.forEach((product) => brands.set(product.companyId, product.company.name));
   if (state.brandId && !brands.has(state.brandId)) state.brandId = "";
   panel.hidden = brands.size < 2;
-  const sorted = [...brands].sort((a, b) => a[1].localeCompare(b[1]));
+  const count = (id) => inCategory.filter((product) => product.companyId === id).length;
+  const sorted = [...brands].sort((a, b) => count(b[0]) - count(a[0]) || a[1].localeCompare(b[1]));
   const button = (id, name, content) =>
     `<button type="button" class="brand-chip${state.brandId === id ? " active" : ""}" data-brand="${escapeHtml(id)}"
       aria-pressed="${state.brandId === id}" aria-label="${escapeHtml(name)}">${content}</button>`;
