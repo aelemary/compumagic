@@ -10,5 +10,8 @@
     "images:cache": "node scripts/cache-product-images.js",
     "icecat:enrich": "node scripts/enrich-icecat-specs.js",
     "specs:enrich": "node scripts/enrich-icecat-specs.js"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
   }
 }

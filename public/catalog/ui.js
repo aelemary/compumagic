@@ -47,8 +47,16 @@ export function photo(p, index = 0, lazy = true) {
   const src = p.images?.[index];
   if (!src || /placehold\.co/i.test(src)) return icon("image");
   const url = window.catalogImageUrl(src);
-  return `<img src="${escape(lazy ? thumbnailUrl(url) : url)}" alt="" ${lazy ? 'loading="lazy" decoding="async"' : ""} referrerpolicy="no-referrer">`;
+  const thumb = lazy ? thumbnailUrl(url) : url;
+  // If the resized rendition fails to load, fall back to the original image.
+  const fallback = thumb !== url ? ` onerror="this.onerror=null;this.src='${escape(url.replace(/['"\\<>&]/g, encodeURIComponent))}'"` : "";
+  return `<img src="${escape(thumb)}" alt="" ${lazy ? 'loading="lazy" decoding="async"' : ""} referrerpolicy="no-referrer"${fallback}>`;
 }
+
+// Hosts the server-side /api/img resizer accepts (keep in sync with IMAGE_PROXY_HOSTS in server.js).
+const PROXY_HOSTS = ["asus.com", "static.pub", "msi.com", "lexar.com", "adorama.com", "wixstatic.com", "kingston.com",
+  "sandisk.com", "westerndigital.com", "micron.com", "widen.net", "supabase.co", "crucial.com", "samsung.com",
+  "lenovo.com", "acer.com", "hiksemi.com", "transcend-info.com"];
 
 // Thumbnails are shown at ~100px; some vendor CDNs serve 1.2MB originals by default, so ask for a smaller rendition.
 function thumbnailUrl(url) {
@@ -62,6 +70,8 @@ function thumbnailUrl(url) {
       u.searchParams.set("h", "320");
     } else if (u.hostname === "f.nooncdn.com" && u.searchParams.has("width")) {
       u.searchParams.set("width", "320");
+    } else if (PROXY_HOSTS.some(h => u.hostname === h || u.hostname.endsWith("." + h))) {
+      return `/api/img?w=320&u=${encodeURIComponent(url)}`;
     } else return url;
     return u.toString();
   } catch { return url; }

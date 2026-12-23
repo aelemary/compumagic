@@ -1070,6 +1070,44 @@ function requireAuth(req, res, session, { admin = false } = {}) {
   return true;
 }
 
+
+const IMAGE_PROXY_HOSTS = [
+  "asus.com", "static.pub", "msi.com", "lexar.com", "adorama.com", "wixstatic.com", "kingston.com",
+  "sandisk.com", "westerndigital.com", "micron.com", "hp.com", "widen.net", "nooncdn.com", "dell.com",
+  "supabase.co", "crucial.com", "samsung.com", "lenovo.com", "acer.com", "hiksemi.com", "transcend-info.com",
+];
+const imageProxyAllowed = (host) => IMAGE_PROXY_HOSTS.some((h) => host === h || host.endsWith("." + h));
+
+// Resizes allowlisted vendor images to small WebP thumbnails; cached hard at the CDN.
+async function serveImageProxy(req, res, searchParams) {
+  const fail = (status) => { res.writeHead(status, { "Cache-Control": "public, max-age=60" }); res.end(); };
+  let target;
+  try { target = new URL(searchParams.get("u") || ""); } catch { return fail(400); }
+  if (target.protocol !== "https:" || !imageProxyAllowed(target.hostname)) return fail(403);
+  const width = Math.min(800, Math.max(64, parseInt(searchParams.get("w"), 10) || 320));
+  try {
+    const sharp = require("sharp");
+    const upstream = await fetch(target, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; CompuMagicImageBot/1.0)", Accept: "image/*" },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!upstream.ok || !imageProxyAllowed(new URL(upstream.url).hostname)) return fail(502);
+    if (!/^image\/(png|jpe?g|webp|avif)/i.test(upstream.headers.get("content-type") || "")) return fail(415);
+    if (Number(upstream.headers.get("content-length")) > 15e6) return fail(413);
+    const input = Buffer.from(await upstream.arrayBuffer());
+    if (input.length > 15e6) return fail(413);
+    const out = await sharp(input, { limitInputPixels: 50e6 }).rotate()
+      .resize({ width, height: width, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 78 }).toBuffer();
+    res.writeHead(200, {
+      "Content-Type": "image/webp",
+      "Cache-Control": "public, max-age=604800, s-maxage=2592000, stale-while-revalidate=86400",
+      "Access-Control-Allow-Origin": "*",
+    });
+    res.end(out);
+  } catch { fail(502); }
+}
+
 async function handleApi(req, res, pathname, searchParams) {
   const method = req.method;
   const segments = pathname.split("/").filter(Boolean);
@@ -1830,6 +1868,10 @@ const server = http.createServer(async (req, res) => {
   if (legacyPages.has(pathname)) {
     res.writeHead(302, { Location: legacyPages.get(pathname) + (query ? "?" + query : "") });
     res.end();
+    return;
+  }
+  if (pathname === "/api/img" && req.method === "GET") {
+    await serveImageProxy(req, res, searchParams);
     return;
   }
   if (pathname.startsWith("/api/")) {
