@@ -1286,7 +1286,7 @@ async function handleApi(req, res, pathname, searchParams) {
             category,
             ids: idsRaw.length ? idsRaw : null,
           });
-          reply(200, results);
+          reply(200, results, { "Cache-Control": "public, max-age=0, s-maxage=60, stale-while-revalidate=600" });
           return;
         }
         if (method === "POST") {

@@ -46,7 +46,25 @@ export function productUrl(p) {
 export function photo(p, index = 0, lazy = true) {
   const src = p.images?.[index];
   if (!src || /placehold\.co/i.test(src)) return icon("image");
-  return `<img src="${escape(window.catalogImageUrl(src))}" alt="" ${lazy ? 'loading="lazy"' : ""} referrerpolicy="no-referrer">`;
+  const url = window.catalogImageUrl(src);
+  return `<img src="${escape(lazy ? thumbnailUrl(url) : url)}" alt="" ${lazy ? 'loading="lazy" decoding="async"' : ""} referrerpolicy="no-referrer">`;
+}
+
+// Thumbnails are shown at ~100px; some vendor CDNs serve 1.2MB originals by default, so ask for a smaller rendition.
+function thumbnailUrl(url) {
+  try {
+    const u = new URL(url);
+    if (u.hostname === "i.dell.com" && u.searchParams.has("wid")) {
+      u.searchParams.set("wid", "320");
+      u.searchParams.set("hei", "240");
+    } else if (u.hostname === "hp.widen.net" && u.searchParams.has("w")) {
+      u.searchParams.set("w", "320");
+      u.searchParams.set("h", "320");
+    } else if (u.hostname === "f.nooncdn.com" && u.searchParams.has("width")) {
+      u.searchParams.set("width", "320");
+    } else return url;
+    return u.toString();
+  } catch { return url; }
 }
 
 export function identifierLabel(p) {

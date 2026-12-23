@@ -5,6 +5,8 @@
     { "src": "public/**", "use": "@vercel/static" }
   ],
   "routes": [
+    { "src": "/(.*\\.(?:woff2|webp|png|jpg|svg|ico))", "headers": { "Cache-Control": "public, max-age=604800, stale-while-revalidate=2592000" }, "continue": true },
+    { "src": "/(.*\\.(?:js|css|mjs))", "headers": { "Cache-Control": "public, max-age=600, stale-while-revalidate=86400" }, "continue": true },
     { "src": "/api/(.*)", "dest": "/server.js" },
     { "src": "/(robots\\.txt|sitemap\\.xml)", "dest": "/server.js" },
     { "src": "/(product\\.html|p/.*)", "dest": "/server.js" },
