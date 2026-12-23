@@ -1193,3 +1193,6 @@ footer {
     transition: none !important;
   }
 }
+
+.brand .logo-img { height: 44px; width: auto; display: block }
+@media (max-width: 640px) { .brand .logo-img { height: 36px } }

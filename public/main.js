@@ -8,7 +8,7 @@ const page = document.body.dataset.page;
 const params = new URLSearchParams(location.search);
 const results = document.querySelector("#results");
 const view = params.get("list");
-const brand = '<a class="brand" href="/"><img src="/catalog/mark.svg" width="40" height="42" alt="">Compu Magic</a>';
+const brand = '<a class="brand" href="/" aria-label="Compu Magic home"><img class="logo-img" src="/catalog/logo-dark.png" width="185" height="54" alt="Compu Magic"></a>';
 const order = ["laptop", "desktop", "monitor", "storage", "ram", "gpu", "cpu", "motherboard", "power", "other", "printer"];
 const categories = order.map(type => window.getCatalogCategory(type));
 let products = [];

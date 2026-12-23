@@ -404,3 +404,7 @@ footer .brand { color: var(--ink); font-size: 19px; margin-right: auto }
   .shelves::-webkit-scrollbar { display: none }
   .shelves > * { flex: none }
 }
+.brand .logo-img { width: auto; height: 54px; display: block }
+footer .brand .logo-img { height: 44px }
+@media (max-width: 900px) { .brand .logo-img { height: 44px } }
+@media (max-width: 560px) { .brand .logo-img { height: 38px } footer .brand .logo-img { height: 36px } }

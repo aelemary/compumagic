@@ -63,14 +63,14 @@ export function updateSeo(page, products, params, categories) {
       title: "Business IT Hardware & Computer Components Egypt | Compu Magic",
       description: DEFAULT_DESCRIPTION,
       canonical: "/",
-      image: "/catalog/mark.svg",
+      image: "/catalog/logo-mark.png",
       schema: [
         {
           "@context": "https://schema.org",
           "@type": "Organization",
           name: SITE_NAME,
           url: `${origin}/`,
-          logo: `${origin}/catalog/mark.svg`,
+          logo: `${origin}/catalog/logo-mark.png`,
           description: DEFAULT_DESCRIPTION,
           areaServed: { "@type": "Country", name: "Egypt" },
         },
