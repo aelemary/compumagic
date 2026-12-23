@@ -7,7 +7,7 @@ export function renderProduct(root, products, id) {
     root.innerHTML = empty("Product not found", "This product may have moved or is no longer listed.");
     return;
   }
-  document.title = p.name + " | Compu Magic";
+  if (!location.pathname.startsWith("/p/")) document.title = p.name + " | Compu Magic";
   const category = window.getCatalogCategory(p.type);
   const related = products.filter(item => item.type === p.type && item.id !== p.id).slice(0, 3);
   const description = p.description?.trim();

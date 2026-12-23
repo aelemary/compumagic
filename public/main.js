@@ -92,7 +92,7 @@ function renderCategories(active) {
 }
 
 function display() {
-  if (page === "product") renderProduct(results, products, params.get("id"));
+  if (page === "product") renderProduct(results, products, params.get("id") || (location.pathname.match(/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i) || [])[1]);
   else if (view === "compare") renderComparison(results, products);
   else if (results) renderCatalog(results, products, categories, page === "home");
 }

@@ -91,6 +91,8 @@ export function updateSeo(page, products, params, categories) {
   }
 
   if (page === "product") {
+    // Product pages under /p/ are fully rendered by the server, including title, description and structured data.
+    if (location.pathname.startsWith("/p/")) return;
     const product = products.find((item) => item.id === params.get("id"));
     if (!product) {
       apply({

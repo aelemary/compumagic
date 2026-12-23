@@ -1539,6 +1539,7 @@ const CONTENT_TYPES = {
   ".jpeg": "image/jpeg",
   ".webp": "image/webp",
   ".woff2": "font/woff2",
+  ".mjs": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml",
   ".ico": "image/x-icon",
   ".xml": "application/xml; charset=utf-8",
@@ -1573,9 +1574,50 @@ function concise(value, limit) {
   return clean.length > limit ? `${clean.slice(0, limit - 1).trim()}…` : clean;
 }
 
-async function serveProductPage(req, res, searchParams) {
-  const id = String(searchParams.get("id") || "").trim();
-  const validId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
+const UUID_PATTERN = "[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}";
+
+function cleanProductName(product) {
+  const preferred = product.shortName && !(product.shortName.length === 80 && product.title.startsWith(product.shortName))
+    ? product.shortName
+    : product.title;
+  return String(preferred || product.title)
+    .replace(/^(?:LAP|PC|VGA|MOTHERBOARD)\s+/i, "")
+    .replace(/[®™©]/g, "")
+    .replace(/\s*\/\s*/g, " / ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function productSlug(product) {
+  const brand = product.company?.name || "";
+  const name = cleanProductName(product);
+  const nameHasBrand = brand && name.toLowerCase().includes(brand.toLowerCase());
+  const words = [product.partNumber, nameHasBrand ? "" : brand, name]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return words.slice(0, 80).replace(/-+$/, "");
+}
+
+function productPath(product) {
+  const slug = productSlug(product);
+  return `/p/${slug ? `${slug}-` : ""}${product.id}`;
+}
+
+function specRows(product, limit = 30) {
+  return Object.entries(product.specs || {})
+    .map(([label, value]) => [String(label).trim(), String(value ?? "").replace(/\s+/g, " ").trim()])
+    .filter(([label, value]) => label && value && value.length <= 200)
+    .slice(0, limit);
+}
+
+async function serveProductPage(req, res, searchParams, pathname = "/product.html") {
+  let id = String(searchParams.get("id") || "").trim();
+  const pathMatch = pathname.match(new RegExp(`^/p/(?:.*-)?(${UUID_PATTERN})$`, "i"));
+  if (pathMatch) id = pathMatch[1];
+  const validId = new RegExp(`^${UUID_PATTERN}$`, "i").test(id);
   let product = null;
   if (validId) product = (await fetchProducts({ ids: [id] }))?.[0] || null;
 
@@ -1593,31 +1635,58 @@ async function serveProductPage(req, res, searchParams) {
     return;
   }
 
+  const origin = publicOrigin(req);
+  const productRoute = productPath(product);
+  if (pathname === "/product.html") {
+    // Old ?id= links go to the canonical address; a differing slug is harmless, the canonical tag covers it.
+    res.writeHead(301, { Location: productRoute, "Cache-Control": "public, max-age=3600, s-maxage=3600" });
+    res.end();
+    return;
+  }
+
   const brand = product.company?.name || "";
-  const preferredName = product.shortName && !(product.shortName.length === 80 && product.title.startsWith(product.shortName))
-    ? product.shortName
-    : product.title;
-  const name = String(preferredName || product.title).replace(/^(?:LAP|PC|VGA|MOTHERBOARD)\s+/i, "").replace(/\s+/g, " ").trim();
+  const name = cleanProductName(product);
+  const label = PRODUCT_TYPES[normalizeProductType(product.type)]?.label || "Product";
   const identifier = product.partNumber || "";
-  const title = concise(`${identifier ? `${identifier} – ` : ""}${name} | Compu Magic`, 68);
+  const model = String(product.specs?.["Model"] || product.specs?.["Model number"] || product.specs?.["Series"] || "").trim();
+  const displayName = brand && !name.toLowerCase().includes(brand.toLowerCase()) ? `${brand} ${name}` : name;
+  const titleSuffix = " | Compu Magic";
+  const titleCore = `${identifier ? `${identifier} – ` : ""}${displayName}`;
+  const title = titleCore.length + titleSuffix.length > 70
+    ? `${concise(titleCore, 70 - titleSuffix.length)}${titleSuffix}`
+    : `${titleCore}${titleSuffix}`;
+  const keySpecs = specRows(product, 4).map(([k, v]) => `${k}: ${v}`).join(", ");
   const description = concise(
-    identifier
-      ? `${brand} ${name}. Manufacturer part number ${identifier}. Review technical specifications for business IT purchasing in Egypt.`
-      : product.description || `${brand} ${name}. Review technical specifications for business IT purchasing in Egypt.`,
-    165
+    `${displayName}${identifier ? ` (part number ${identifier})` : ""}. ${keySpecs ? `${keySpecs}. ` : ""}${label} available from Compu Magic in Egypt – full specifications and enquiries.`,
+    160
   );
-  const canonical = `${publicOrigin(req)}/product.html?id=${encodeURIComponent(product.id)}`;
+  const canonical = `${origin}${productRoute}`;
+  const rows = specRows(product);
   const schema = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name,
+    name: displayName,
     description,
     url: canonical,
+    category: label,
   };
   if (brand) schema.brand = { "@type": "Brand", name: brand };
-  if (identifier) schema.mpn = identifier;
+  if (identifier) { schema.mpn = identifier; schema.sku = identifier; }
+  if (model) schema.model = model;
   if (product.images?.length) schema.image = product.images.slice(0, 5);
-  const schemaText = JSON.stringify(schema).replace(/</g, "\\u003c");
+  if (rows.length) {
+    schema.additionalProperty = rows.map(([propertyName, value]) => ({ "@type": "PropertyValue", name: propertyName, value }));
+  }
+  const crumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      ["Home", `${origin}/`],
+      [`${label}s`, `${origin}/category.html?type=${encodeURIComponent(normalizeProductType(product.type))}`],
+      [displayName, canonical],
+    ].map(([crumbName, item], index) => ({ "@type": "ListItem", position: index + 1, name: crumbName, item })),
+  };
+  const jsonLd = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
   const socialImage = product.images?.[0]
     ? `<meta property="og:image" content="${escapeHtml(product.images[0])}">`
     : "";
@@ -1628,20 +1697,24 @@ async function serveProductPage(req, res, searchParams) {
     `<meta property="og:description" content="${escapeHtml(description)}">`,
     `<meta property="og:url" content="${escapeHtml(canonical)}">`,
     socialImage,
-    `<script id="seo-json-ld" type="application/ld+json">${schemaText}</script>`,
+    `<script id="seo-json-ld" type="application/ld+json">${jsonLd([schema, crumbs])}</script>`,
   ].filter(Boolean).join("\n    ");
+  const typeKey = encodeURIComponent(normalizeProductType(product.type));
   const initialSummary = `<article class="message seo-product-summary">
+          <nav><a href="/">Home</a> / <a href="/category.html?type=${typeKey}">${escapeHtml(label)}s</a>${brand ? ` / <a href="/category.html?brand=${encodeURIComponent(brand)}">${escapeHtml(brand)}</a>` : ""}</nav>
           <p>${escapeHtml(brand)}</p>
-          <h1>${escapeHtml(name)}</h1>
+          <h1>${escapeHtml(displayName)}</h1>
           ${identifier ? `<p><strong>Manufacturer part number:</strong> ${escapeHtml(identifier)}</p>` : ""}
+          ${model ? `<p><strong>Model:</strong> ${escapeHtml(model)}</p>` : ""}
           <p>${escapeHtml(description)}</p>
+          ${rows.length ? `<h2>Specifications</h2><dl>${rows.map(([k, v]) => `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd></div>`).join("")}</dl>` : ""}
         </article>`;
   html = html
-    .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`)
-    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${escapeHtml(description)}">`)
-    .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${escapeHtml(canonical)}">`)
-    .replace("  </head>", `    ${head}\n  </head>`)
-    .replace('<section id="results" aria-busy="true">Loading product…</section>', `<section id="results" aria-busy="true">${initialSummary}</section>`);
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${escapeHtml(description)}">`)
+    .replace(/<link rel="canonical" href="[^"]*">/, () => `<link rel="canonical" href="${escapeHtml(canonical)}">`)
+    .replace("  </head>", () => `    ${head}\n  </head>`)
+    .replace('<section id="results" aria-busy="true">Loading product…</section>', () => `<section id="results" aria-busy="true">${initialSummary}</section>`);
   res.writeHead(200, {
     "Content-Type": "text/html; charset=utf-8",
     "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=3600",
@@ -1660,7 +1733,7 @@ async function serveSitemap(req, res) {
     ["/contact.html", "0.6", "monthly"],
     ...categories.map((type) => [`/category.html?type=${encodeURIComponent(type)}`, "0.8", "daily"]),
     ...brands.map((brand) => [`/category.html?brand=${encodeURIComponent(brand)}`, "0.7", "weekly"]),
-    ...products.map((product) => [`/product.html?id=${encodeURIComponent(product.id)}`, "0.7", "weekly"]),
+    ...products.map((product) => [productPath(product), "0.8", "weekly"]),
   ];
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
     .map(([url, priority, changefreq]) => `  <url><loc>${escapeXml(origin + url)}</loc><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`)
@@ -1745,9 +1818,9 @@ const server = http.createServer(async (req, res) => {
     }
     return;
   }
-  if (pathname === "/product.html") {
+  if (pathname === "/product.html" || pathname.startsWith("/p/")) {
     try {
-      await serveProductPage(req, res, searchParams);
+      await serveProductPage(req, res, searchParams, pathname);
     } catch (error) {
       console.error("Failed to render product SEO", error.message);
       sendText(res, 500, "Product page temporarily unavailable");

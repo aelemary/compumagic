@@ -38,7 +38,9 @@ export function categoryUrl(type) {
 }
 
 export function productUrl(p) {
-  return "/product.html?id=" + encodeURIComponent(p.id);
+  const slug = [p.partNumber, p.shortName || p.title]
+    .filter(Boolean).join(" ").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80).replace(/-+$/, "");
+  return "/p/" + (slug ? slug + "-" : "") + encodeURIComponent(p.id);
 }
 
 export function photo(p, index = 0, lazy = true) {
