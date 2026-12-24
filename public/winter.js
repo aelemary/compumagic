@@ -41,3 +41,30 @@
   document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); });
   start();
 })();
+
+/* Header snow drift: soft, uneven, different every load. */
+(function () {
+  function f(n) { return Math.round(n * 10) / 10; }
+  function drift(w) {
+    var d = "M0 0V" + f(3 + Math.random() * 4), x = 0, y = 4;
+    while (x < w) {
+      var step = 30 + Math.random() * 70, ny = 2 + Math.random() * 11;
+      if (Math.random() < .2) ny += 7;
+      d += "Q" + f(x + step * .5) + " " + f(Math.max(ny, y) + 4) + " " + f(Math.min(x + step, w)) + " " + f(ny);
+      x += step; y = ny;
+    }
+    return d + "V0Z";
+  }
+  function paint(el) {
+    var w = Math.round(el.offsetWidth); if (!w) return;
+    var h = el.querySelector(":scope > .w-top");
+    if (!h) { h = document.createElement("span"); h.className = "w-top"; h.setAttribute("aria-hidden", "true"); el.appendChild(h); }
+    if (h.dataset.w == w) return; h.dataset.w = w;
+    h.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="26" viewBox="0 0 ' + w + ' 26"><defs><linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#eef7ff"/><stop offset="1" stop-color="#c4e1fb"/></linearGradient></defs><path fill="url(#wt)" stroke="#9ccbf0" stroke-opacity=".5" stroke-width=".6" d="' + drift(w) + '"/></svg>';
+  }
+  var t = 0;
+  function run() { document.querySelectorAll("header, .mobile-header").forEach(paint); }
+  function soon() { clearTimeout(t); t = setTimeout(run, 80); }
+  new MutationObserver(function (m) { if (m.some(function (r) { return [].some.call(r.addedNodes, function (n) { return n.nodeType === 1 && !n.classList.contains("w-top"); }); })) soon(); }).observe(document.body, { childList: true, subtree: true });
+  addEventListener("resize", soon); addEventListener("load", soon); soon();
+})();
