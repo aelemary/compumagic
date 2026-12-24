@@ -77,3 +77,41 @@ header, .mobile-header { position: relative }
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse 36% 90% at 0 100%, rgba(255,255,255,.28), transparent 70%), radial-gradient(ellipse 30% 80% at 100% 0, rgba(190,225,255,.26), transparent 70%);
 }
+
+/* Brand tags: a small, different dusting of snow on each pill */
+.shelf, .brand-chip { position: relative; }
+.brand-row { padding-top: .5rem !important; }
+.shelf-rows { padding-top: 6px }
+.shelf::before, .brand-chip::before {
+  content: ""; position: absolute; top: -5px; height: 10px; left: 14%; width: 46%; pointer-events: none; z-index: 2;
+  background: radial-gradient(ellipse 50% 100% at 50% 100%, #fff 97%, transparent 100%);
+  border-radius: 50% 50% 0 0; filter: drop-shadow(0 0 .6px rgba(60, 140, 220, .95)) drop-shadow(0 1px 1px rgba(60,130,200,.3));
+}
+.shelf:nth-child(3n+2)::before, .brand-chip:nth-child(3n+2)::before { left: auto; right: 12%; width: 38%; height: 7px; }
+.shelf:nth-child(3n)::before, .brand-chip:nth-child(3n)::before { left: 32%; width: 30%; height: 6px; }
+.shelf:nth-child(5n+4)::before, .brand-chip:nth-child(5n+4)::before { display: none }
+.shelf::after, .brand-chip::after {
+  content: ""; position: absolute; top: -4px; left: 52%; width: 18%; height: 7px; pointer-events: none; z-index: 2;
+  background: radial-gradient(ellipse 50% 100% at 50% 100%, #fff 97%, transparent 100%); border-radius: 50% 50% 0 0;
+}
+.shelf:nth-child(2n)::after, .brand-chip:nth-child(2n)::after { left: 6%; width: 14%; }
+
+/* Product photo: snow banked on the frame, photo stays clear */
+.preview, .gallery-slider {
+  position: relative; border: 1px solid rgba(140, 195, 240, .6); border-radius: 14px;
+  background: linear-gradient(180deg, #fff, #f2f9ff); box-shadow: inset 0 0 18px rgba(255,255,255,.9), 0 8px 20px rgba(30, 90, 160, .12);
+}
+.preview::before, .gallery-slider::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 22px; z-index: 3; pointer-events: none; border-radius: 14px 14px 0 0;
+  background:
+    radial-gradient(ellipse 90px 15px at 86% 0, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 52px 11px at 66% 0, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 120px 12px at 14% 0, #fff 96%, transparent 100%),
+    radial-gradient(ellipse 36px 8px at 36% 0, #f4faff 96%, transparent 100%);
+  filter: drop-shadow(0 1px 1px rgba(60, 130, 200, .35));
+}
+.preview::after, .gallery-slider::after {
+  content: ""; position: absolute; right: 0; bottom: 0; width: 38%; height: 26%; z-index: 3; pointer-events: none; border-radius: 0 0 14px 0;
+  background: radial-gradient(ellipse 90% 90% at 100% 100%, rgba(255,255,255,.95), rgba(255,255,255,0) 70%);
+}
+.thumbnails button[aria-pressed=true], .gallery-nav { box-shadow: 0 0 0 2px #9fd4ff; }
