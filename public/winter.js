@@ -60,7 +60,7 @@
     var h = el.querySelector(":scope > .w-top");
     if (!h) { h = document.createElement("span"); h.className = "w-top"; h.setAttribute("aria-hidden", "true"); el.appendChild(h); }
     if (h.dataset.w == w) return; h.dataset.w = w;
-    h.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="26" viewBox="0 0 ' + w + ' 26"><defs><linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#eef7ff"/><stop offset="1" stop-color="#c4e1fb"/></linearGradient></defs><path fill="url(#wt)" stroke="#9ccbf0" stroke-opacity=".5" stroke-width=".6" d="' + drift(w) + '"/></svg>';
+    h.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="26" viewBox="0 0 ' + w + ' 26"><defs><linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--w-snow-top,#e8f4ff)"/><stop offset=".45" stop-color="#f4faff"/><stop offset="1" stop-color="#d4eafc"/></linearGradient></defs><path fill="url(#wt)" d="' + drift(w) + '"/></svg>';
   }
   var t = 0;
   function run() { document.querySelectorAll("header, .mobile-header").forEach(paint); }

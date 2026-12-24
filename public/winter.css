@@ -41,8 +41,8 @@ body { background: transparent !important; }
 .tile img { z-index: 1; }
 
 /* Header: deep winter blue on mobile, icicle fringe under the desktop header */
-.mobile-header { background: linear-gradient(120deg, #06203f, #0f4a85) !important; border-bottom: 2px solid #cfe9ff !important; }
-header { background: linear-gradient(180deg, #fff, var(--w-ice)); border-bottom: 1px solid #bcdcf6; }
+.mobile-header { background: linear-gradient(180deg, #06203f, #0f4a85) !important; border-bottom: 0 !important; --w-snow-top: #0f4a85; }
+header { background: linear-gradient(180deg, #fff, var(--w-ice)); border-bottom: 0; }
 .mobile-header { position: sticky; }
 
 /* Navy bands and hero turn to twilight with a frosty edge */
@@ -67,7 +67,7 @@ footer::before {
 @media (prefers-reduced-motion: reduce) { #snowfall { display: none } }
 
 /* Top of the page: soft uneven snow settled along the header edge (winter.js draws a different drift each load) */
-.w-top { position: absolute !important; left: 0; top: 100% !important; width: 100%; pointer-events: none; z-index: 4 !important; display: block }
+.w-top { position: absolute !important; left: 0; top: calc(100% - 1px) !important; width: 100%; pointer-events: none; z-index: 4 !important; display: block }
 .w-top svg { display: block; filter: drop-shadow(0 1px 1px rgba(40, 110, 190, .3)) }
 header, .mobile-header { position: relative }
 .mobile-header { position: sticky }
