@@ -78,23 +78,21 @@ header, .mobile-header { position: relative }
   background: radial-gradient(ellipse 36% 90% at 0 100%, rgba(255,255,255,.28), transparent 70%), radial-gradient(ellipse 30% 80% at 100% 0, rgba(190,225,255,.26), transparent 70%);
 }
 
-/* Brand tags: a small, different dusting of snow on each pill */
+/* Brand tags: a small, different mound of snow sitting on top of each pill (never over the pill's own border) */
 .shelf, .brand-chip { position: relative; }
-.brand-row { padding-top: .5rem !important; }
-.shelf-rows { padding-top: 6px }
-.shelf::before, .brand-chip::before {
-  content: ""; position: absolute; top: -5px; height: 10px; left: 14%; width: 46%; pointer-events: none; z-index: 2;
-  background: radial-gradient(ellipse 50% 100% at 50% 100%, #fff 97%, transparent 100%);
-  border-radius: 50% 50% 0 0; filter: drop-shadow(0 0 .6px rgba(60, 140, 220, .95)) drop-shadow(0 1px 1px rgba(60,130,200,.3));
+.brand-row { padding-top: .6rem !important; }
+.shelf-rows { padding-top: 8px }
+.shelf::before, .shelf::after, .brand-chip::before, .brand-chip::after {
+  content: ""; position: absolute; pointer-events: none; z-index: 2; box-sizing: border-box;
+  background: linear-gradient(180deg, #fff, #e4f2ff); border: 1px solid rgba(90, 160, 228, .75); border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
 }
-.shelf:nth-child(3n+2)::before, .brand-chip:nth-child(3n+2)::before { left: auto; right: 12%; width: 38%; height: 7px; }
-.shelf:nth-child(3n)::before, .brand-chip:nth-child(3n)::before { left: 32%; width: 30%; height: 6px; }
-.shelf:nth-child(5n+4)::before, .brand-chip:nth-child(5n+4)::before { display: none }
-.shelf::after, .brand-chip::after {
-  content: ""; position: absolute; top: -4px; left: 52%; width: 18%; height: 7px; pointer-events: none; z-index: 2;
-  background: radial-gradient(ellipse 50% 100% at 50% 100%, #fff 97%, transparent 100%); border-radius: 50% 50% 0 0;
-}
-.shelf:nth-child(2n)::after, .brand-chip:nth-child(2n)::after { left: 6%; width: 14%; }
+.shelf::before, .brand-chip::before { top: -6px; height: 7px; left: 16%; width: 44%; }
+.shelf::after, .brand-chip::after { top: -4px; height: 5px; left: 58%; width: 16%; }
+.shelf:nth-child(3n+2)::before, .brand-chip:nth-child(3n+2)::before { left: auto; right: 14%; width: 36%; height: 6px; top: -5px; }
+.shelf:nth-child(3n+2)::after, .brand-chip:nth-child(3n+2)::after { left: 12%; right: auto; }
+.shelf:nth-child(3n)::before, .brand-chip:nth-child(3n)::before { left: 34%; width: 30%; height: 5px; top: -4px; }
+.shelf:nth-child(3n)::after, .brand-chip:nth-child(3n)::after { display: none }
 
 /* Product photo: snow banked on the frame, photo stays clear */
 .preview, .gallery-slider {
