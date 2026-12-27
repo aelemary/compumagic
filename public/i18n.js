@@ -18,13 +18,13 @@ export function otherLanguageUrl() {
 
 const ar = {
   // Header, footer and shared
-  "Catalog": "المنتجات", "Brands": "البراندات", "Compare": "مقارنة", "Saved": "المحفوظات", "Search": "بحث",
+  "Catalog": "المنتجات", "Brands": "الماركات", "Compare": "مقارنة", "Saved": "المحفوظات", "Search": "بحث",
   "Search by product, brand, or part number": "ابحث عن منتج",
   "Product, brand or part no.": "ابحث عن منتج",
-  "Loading brands…": "جارٍ تحميل البراندات…", "Loading products…": "جارٍ تحميل المنتجات…", "Loading product…": "جارٍ تحميل المنتج…",
-  "Contact": "اتصل بنا", "Login": "تسجيل الدخول", "Logout": "تسجيل الخروج", "My account": "حسابي", "Signed in:": "مسجّل الدخول:", "Admin": "الإدارة", "Team login": "دخول الفريق", "All products": "كل المنتجات",
+  "Loading brands…": "جارٍ تحميل الماركات…", "Loading products…": "جارٍ تحميل المنتجات…", "Loading product…": "جارٍ تحميل المنتج…",
+  "Contact": "تواصل معنا", "Login": "تسجيل الدخول", "Logout": "تسجيل الخروج", "My account": "حسابي", "Signed in:": "مسجّل الدخول:", "Admin": "الإدارة", "Team login": "دخول الفريق", "All products": "كل المنتجات",
   "Spreadsheet view": "عرض في جدول", "View as spreadsheet": "عرض في جدول", "Browse by category": "تصفح حسب القسم",
-  "Browse catalog": "تصفح المنتجات", "Browse business catalogue": "تصفح المنتجات", "No brands listed": "لا توجد براندات",
+  "Browse catalog": "تصفح المنتجات", "Browse business catalogue": "تصفح المنتجات", "No brands listed": "لا توجد ماركات",
   "Product categories, scroll sideways for more": "أقسام المنتجات، مرر جانبيًا للمزيد",
   "Browse": "تصفح", "Product lists": "قوائم المنتجات", "Breadcrumb": "مسار التنقل", "Home": "الرئيسية",
   "Couldn’t load the catalog": "تعذر تحميل المنتجات", "Check your connection and try again.": "تحقق من اتصالك وحاول مرة أخرى.", "Retry": "إعادة المحاولة",
@@ -37,9 +37,9 @@ const ar = {
   "Other Processors": "بروسيسورات أخرى", "Laptop": "لابتوب", "Graphics": "كارت شاشة", "Processor": "بروسيسور", "Motherboard": "ماذربورد",
   "Monitor": "شاشة", "Desktop": "كمبيوتر", "Accessory": "إكسسوار", "Product": "منتج", "Printer": "طابعة",
   // Catalog page
-  "Sort by": "ترتيب حسب", "Name A–Z": "الاسم أ–ي", "Name Z–A": "الاسم ي–أ", "Part number": "Part Number", "Brand": "البراند",
+  "Sort by": "ترتيب حسب", "Name A–Z": "الاسم أ–ي", "Name Z–A": "الاسم ي–أ", "Part number": "Part Number", "Brand": "الماركة",
   "Search results": "نتائج البحث", "Saved products": "المنتجات المحفوظة", "Compare products": "مقارنة المنتجات",
-  "Filters": "فلتر", "Apply filters": "تطبيق الفلتر", "Category": "القسم", "All categories": "كل الأقسام", "All brands": "كل البراندات",
+  "Filters": "الفلاتر", "Apply filters": "تطبيق الفلاتر", "Category": "القسم", "All categories": "كل الأقسام", "All brands": "كل الماركات",
   "All": "الكل", "Type": "النوع", "Product": "المنتج", "Key specifications": "أهم المواصفات", "Actions": "إجراءات",
   "Previous": "السابق", "Next": "التالي", "Pages": "الصفحات", "Not listed": "غير مدرج", "Service tag": "Service Tag",
   "No products found": "لم يتم العثور على منتجات", "Try a different model or part number, or remove a filter.": "جرّب موديل أو Part Number تاني، أو شيل أحد الفلاتر.",
@@ -49,11 +49,11 @@ const ar = {
   "Portable hard drives": "هاردات خارجية", "Internal hard drives": "هاردات داخلية", "Portable SSDs": "SSD خارجي", "NVMe SSDs": "SSD NVMe", "SATA SSDs": "SSD SATA",
   // Product page
   "Product not found": "المنتج غير موجود", "This product may have moved or is no longer listed.": "ربما تم نقل هذا المنتج أو لم يعد مدرجًا.",
-  "Technical specifications": "المواصفات الفنية", "Manufacturer": "الشركة المصنعة", "Full product description": "الوصف الكامل للمنتج",
+  "Technical specifications": "المواصفات", "Manufacturer": "الشركة المصنعة", "Full product description": "الوصف الكامل للمنتج",
   "Similar products": "منتجات مشابهة", "Print specifications": "طباعة المواصفات", "Model number": "رقم الموديل", "Model": "الموديل",
-  "Operating system": "نظام التشغيل", "Display": "الشاشة", "Resolution": "الدقة", "Refresh rate": "الريفريش ريت", "Panel type": "نوع البانل",
+  "Operating system": "نظام التشغيل", "Display": "الشاشة", "Resolution": "الدقة", "Refresh rate": "معدل التحديث", "Panel type": "نوع لوحة الشاشة",
   "Capacity": "السعة", "Interface": "Interface", "Form factor": "Form Factor", "Read speed": "سرعة القراءة", "Video memory": "رامات الكارت",
-  "Memory type": "نوع الرامات", "Socket": "السوكيت", "Chipset": "الشيبست", "Cores": "Cores", "Threads": "Threads", "Packaging": "العبوة",
+  "Memory type": "نوع الرامات", "Socket": "السوكيت", "Chipset": "Chipset", "Cores": "Cores", "Threads": "Threads", "Packaging": "العبوة",
   "Speed": "السرعة", "Memory layout": "تقسيم الرامات", "Warranty": "الضمان", "Weight": "الوزن", "Battery": "البطارية", "Color": "اللون",
   "Operating System": "نظام التشغيل", "Graphics Processor": "GPU", "Memory Type": "نوع الميموري", "Memory Bus": "Memory Bus",
   // Contact
