@@ -1,3 +1,5 @@
+import { lang, arPath, translate } from "./i18n.js";
+
 const SITE_NAME = "Compu Magic";
 const DEFAULT_DESCRIPTION =
   "Business IT hardware catalogue for procurement teams, resellers and organisations in Egypt. Compare specifications, part numbers and manufacturers.";
@@ -18,7 +20,7 @@ function setCanonical(path) {
     link.rel = "canonical";
     document.head.append(link);
   }
-  link.href = new URL(path, location.origin).href;
+  link.href = new URL(arPath(path), location.origin).href;
 }
 
 function setJsonLd(value) {
@@ -32,15 +34,18 @@ function setJsonLd(value) {
   script.textContent = JSON.stringify(value);
 }
 
+let arabicDescription = "";
+let arabicTitle = "";
+
 function apply({ title, description, canonical, image, robots = "index, follow", schema }) {
-  document.title = title;
-  upsertMeta('meta[name="description"]', { name: "description", content: description });
+  document.title = lang === "ar" && arabicTitle ? arabicTitle : translate(title);
+  upsertMeta('meta[name="description"]', { name: "description", content: lang === "ar" && arabicDescription ? arabicDescription : description });
   upsertMeta('meta[name="robots"]', { name: "robots", content: robots });
   upsertMeta('meta[property="og:type"]', { property: "og:type", content: schema?.["@type"] === "Product" ? "product" : "website" });
   upsertMeta('meta[property="og:site_name"]', { property: "og:site_name", content: SITE_NAME });
-  upsertMeta('meta[property="og:title"]', { property: "og:title", content: title });
+  upsertMeta('meta[property="og:title"]', { property: "og:title", content: lang === "ar" && arabicTitle ? arabicTitle : translate(title) });
   upsertMeta('meta[property="og:description"]', { property: "og:description", content: description });
-  upsertMeta('meta[property="og:url"]', { property: "og:url", content: new URL(canonical, location.origin).href });
+  upsertMeta('meta[property="og:url"]', { property: "og:url", content: new URL(arPath(canonical), location.origin).href });
   upsertMeta('meta[name="twitter:card"]', { name: "twitter:card", content: image ? "summary_large_image" : "summary" });
   if (image) {
     const absoluteImage = new URL(image, location.origin).href;
@@ -56,8 +61,21 @@ function trimmed(value, limit = 160) {
   return clean.length > limit ? `${clean.slice(0, limit - 1).trim()}…` : clean;
 }
 
+const ARABIC_TITLES = {
+  home: "كمبيو ماجيك | معدات وقطع تقنية المعلومات للشركات في مصر | Compu Magic",
+  category: "المنتجات | كمبيو ماجيك | Compu Magic",
+  contact: "استفسارات مشتريات تقنية المعلومات | كمبيو ماجيك مصر | Compu Magic",
+};
+const ARABIC_DESCRIPTIONS = {
+  home: "كتالوج معدات تقنية المعلومات للشركات والموزعين والمؤسسات في مصر. قارن المواصفات وأرقام القطع والشركات المصنعة لدى كمبيو ماجيك.",
+  category: "تصفح معدات تقنية المعلومات حسب القسم والشركة المصنعة ورقم القطعة للمشتريات في مصر. تواصل مع كمبيو ماجيك بخصوص احتياجاتك.",
+  contact: "تواصل مع كمبيو ماجيك بخصوص توريد معدات تقنية المعلومات للشركات والكميات الكبيرة وتوافر المنتجات في مصر.",
+};
+
 export function updateSeo(page, products, params, categories) {
   const origin = location.origin;
+  arabicDescription = ARABIC_DESCRIPTIONS[page] || "";
+  arabicTitle = ARABIC_TITLES[page] || "";
   if (page === "home") {
     apply({
       title: "Business IT Hardware & Computer Components Egypt | Compu Magic",
@@ -69,7 +87,8 @@ export function updateSeo(page, products, params, categories) {
           "@context": "https://schema.org",
           "@type": "Organization",
           name: SITE_NAME,
-          url: `${origin}/`,
+          alternateName: ["كمبيو ماجيك", "Compumagic"],
+          url: `${origin}${arPath("/")}`,
           logo: `${origin}/catalog/logo-mark.png`,
           description: DEFAULT_DESCRIPTION,
           areaServed: { "@type": "Country", name: "Egypt" },
@@ -78,10 +97,12 @@ export function updateSeo(page, products, params, categories) {
           "@context": "https://schema.org",
           "@type": "WebSite",
           name: SITE_NAME,
-          url: `${origin}/`,
+          alternateName: ["كمبيو ماجيك", "Compumagic"],
+          inLanguage: lang,
+          url: `${origin}${arPath("/")}`,
           potentialAction: {
             "@type": "SearchAction",
-            target: `${origin}/category.html?search={search_term_string}`,
+            target: `${origin}${arPath("/category.html")}?search={search_term_string}`,
             "query-input": "required name=search_term_string",
           },
         },

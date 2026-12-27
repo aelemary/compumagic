@@ -3,12 +3,13 @@ import { action, brandLogo, categoryUrl, escape, icon, lists, notify, readList }
 import { renderCatalog, renderComparison } from "./category.js";
 import { renderProduct } from "./product.js";
 import { updateSeo } from "./seo.js";
+import { arPath, startI18n } from "./i18n.js";
 
 const page = document.body.dataset.page;
 const params = new URLSearchParams(location.search);
 const results = document.querySelector("#results");
 const view = params.get("list");
-const brand = '<a class="brand" href="/" aria-label="Compu Magic home"><img class="logo-img" src="/catalog/logo-dark.png" width="185" height="54" alt="Compu Magic"></a>';
+const brand = `<a class="brand" href="${arPath("/")}" aria-label="Compu Magic home"><img class="logo-img" src="/catalog/logo-dark.png" width="185" height="54" alt="Compu Magic"></a>`;
 const order = ["laptop", "desktop", "monitor", "storage", "ram", "gpu", "cpu", "motherboard", "power", "other", "printer"];
 const categories = order.map(type => window.getCatalogCategory(type));
 let products = [];
@@ -167,4 +168,5 @@ window.addEventListener("pageshow", event => {
   }
 });
 shell();
+startI18n();
 load();
