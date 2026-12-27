@@ -14,10 +14,10 @@ const synonyms = {
 // Arabic search words (and common Arabic spellings of brands) mapped to the English words used in product data.
 const arabic = {
   لابتوب: ["laptop"], لاب: ["laptop"], لابتوبات: ["laptop"], كمبيوتر: ["desktop", "pc"], كمبيوترات: ["desktop", "pc"], حاسوب: ["desktop", "pc"],
-  شاشة: ["monitor"], شاشات: ["monitor"], كارت: ["gpu", "graphics"], "كارت شاشة": ["gpu", "graphics"], كروت: ["gpu", "graphics"],
-  معالج: ["processor", "cpu"], معالجات: ["processor", "cpu"], رام: ["ram", "memory"], رامات: ["ram", "memory"], ذاكرة: ["ram", "memory"],
-  هارد: ["hard drive", "hdd", "ssd"], تخزين: ["storage", "ssd"], سيرفر: ["server"], طابعة: ["printer"], طابعات: ["printer"],
-  "لوحة": ["motherboard"], ماذربورد: ["motherboard"], مازربورد: ["motherboard"], باور: ["power"], "مصدر": ["power"],
+  شاشة: ["monitor"], شاشات: ["monitor"], كارت: ["gpu", "graphics"], كروت: ["gpu", "graphics"],
+  معالج: ["processor", "cpu"], معالجات: ["processor", "cpu"], بروسيسور: ["processor", "cpu"], بروسيسورات: ["processor", "cpu"], بروسسور: ["processor", "cpu"], رام: ["ram", "memory"], رامات: ["ram", "memory"], ذاكرة: ["ram", "memory"],
+  هارد: ["hard drive", "hdd", "ssd"], هاردات: ["hard drive", "hdd", "ssd"], تخزين: ["storage", "ssd"], سيرفر: ["server"], طابعة: ["printer"], طابعات: ["printer"],
+  ماذربورد: ["motherboard"], مذربورد: ["motherboard"], مازربورد: ["motherboard"], مزربورد: ["motherboard"], بوردة: ["motherboard"], باور: ["power"],
   ديل: ["dell"], اتش: ["hp"], إتش: ["hp"], لينوفو: ["lenovo"], ايسر: ["acer"], أيسر: ["acer"], اسوس: ["asus"], أسوس: ["asus"], ايسوس: ["asus"],
   سامسونج: ["samsung"], سامسونغ: ["samsung"], كينجستون: ["kingston"], كينغستون: ["kingston"], انتل: ["intel"], إنتل: ["intel"],
   امد: ["amd"], سانديسك: ["sandisk"], ويسترن: ["western digital"]
@@ -27,6 +27,18 @@ const arabic = {
 function arabicForm(word) {
   return word.replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/^ال(?=..)/, "");
 }
+// Names written as two or more words, rewritten to the single word above before the query is split.
+const arabicPhrases = [
+  ["كارت شاشة", "كارت"], ["كروت شاشة", "كارت"], ["ماذر بورد", "ماذربورد"], ["مازر بورد", "ماذربورد"], ["لوحة أم", "ماذربورد"],
+  ["باور سبلاي", "باور"], ["مزود طاقة", "باور"], ["مصدر طاقة", "باور"], ["هارد ديسك", "هارد"]
+].map(phrase => phrase.map(words => words.split(" ").map(arabicForm).join(" ")));
+
+function arabicQuery(query) {
+  let text = ` ${query.split(/\s+/).filter(Boolean).map(word => hasArabic(word) ? arabicForm(word) : word).join(" ")} `;
+  for (const [phrase, word] of arabicPhrases) text = text.replaceAll(` ${phrase} `, ` ${word} `);
+  return text.trim();
+}
+
 const arabicLookup = new Map(Object.entries(arabic).map(([key, value]) => [arabicForm(key), value]));
 const hasArabic = word => /[\u0600-\u06FF]/.test(word);
 
@@ -73,6 +85,7 @@ function tokenMatches(product, word) {
 
 export function matches(product, query) {
   if (!query) return true;
+  if (hasArabic(query)) query = arabicQuery(query);
   const normalized = keyOf(query);
   if (normalized && keyOf(product.part || "").includes(normalized)) return true;
   // Spacing differences such as "rtx 3060" / "rtx3060" or "hard disk" / "harddisk".
