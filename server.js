@@ -1614,7 +1614,33 @@ function concise(value, limit) {
 
 const UUID_PATTERN = "[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}";
 
+// Visitor-facing product name: the stock-list name without brackets, trademark marks or category labels.
+// Every spec in the name is kept. The stored title is never changed, and search still matches it.
+function displayName(title) {
+  const raw = String(title || "");
+  // Only the catalogue-style names ("Brand ®/Category/Model") use "/" as a separator; in others it is part of the specs (8G/512G).
+  const structured = /[®™©]|Model No/i.test(raw);
+  const parts = (structured ? raw.replace(/[®™©]/g, " ").split("/") : [raw.replace(/[™©]/g, "")])
+    .map((part) => part.trim().replace(/^(?:LAP|PC|VGA|MOTHERBOARD)\s+/i, "")).filter(Boolean);
+  const labels = /^(?:LED Monitors?|SSD Storage|HS-ESSD Storage|Processor)$/i;
+  let model = "";
+  const rest = [];
+  for (const part of parts) {
+    if (labels.test(part)) continue;
+    if (/^Model No\.?\s+/i.test(part)) { model = part.replace(/^Model No\.?\s+/i, ""); continue; }
+    rest.push(part);
+  }
+  // Monitors: brand, then model, then size and panel.
+  const list = model && rest.length > 1 ? [rest[0], model, ...rest.slice(1)] : model ? [...rest, model] : rest;
+  return list.join(" ").replace(/[()[\]]/g, " ").replace(/\*/g, "").replace(/\s+-\s+/g, " - ").replace(/\s+/g, " ").trim();
+}
+
 function cleanProductName(product) {
+  return displayName(product.title || product.shortName);
+}
+
+// Name used only to build URL slugs. Kept unchanged so existing /p/ links keep resolving to the same slug.
+function slugName(product) {
   const preferred = product.shortName && !(product.shortName.length === 80 && product.title.startsWith(product.shortName))
     ? product.shortName
     : product.title;
@@ -1628,7 +1654,7 @@ function cleanProductName(product) {
 
 function productSlug(product) {
   const brand = product.company?.name || "";
-  const name = cleanProductName(product);
+  const name = slugName(product);
   const nameHasBrand = brand && name.toLowerCase().includes(brand.toLowerCase());
   const words = [product.partNumber, nameHasBrand ? "" : brand, name]
     .filter(Boolean)

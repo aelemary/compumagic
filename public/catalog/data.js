@@ -91,11 +91,30 @@ export function groupOf(type, title) {
   return groups[type]?.find(([, , test]) => test(t))?.[0] || "";
 }
 
+// Visitor-facing product name: the stock-list name without brackets, trademark marks or category labels.
+// Every spec in the name is kept. The stored title is never changed, and search still matches it.
+export function displayName(title) {
+  const raw = String(title || "");
+  // Only the catalogue-style names ("Brand ®/Category/Model") use "/" as a separator; in others it is part of the specs (8G/512G).
+  const structured = /[®™©]|Model No/i.test(raw);
+  const parts = (structured ? raw.replace(/[®™©]/g, " ").split("/") : [raw.replace(/[™©]/g, "")])
+    .map((part) => part.trim().replace(/^(?:LAP|PC|VGA|MOTHERBOARD)\s+/i, "")).filter(Boolean);
+  const labels = /^(?:LED Monitors?|SSD Storage|HS-ESSD Storage|Processor)$/i;
+  let model = "";
+  const rest = [];
+  for (const part of parts) {
+    if (labels.test(part)) continue;
+    if (/^Model No\.?\s+/i.test(part)) { model = part.replace(/^Model No\.?\s+/i, ""); continue; }
+    rest.push(part);
+  }
+  // Monitors: brand, then model, then size and panel.
+  const list = model && rest.length > 1 ? [rest[0], model, ...rest.slice(1)] : model ? [...rest, model] : rest;
+  return list.join(" ").replace(/[()[\]]/g, " ").replace(/\*/g, "").replace(/\s+-\s+/g, " - ").replace(/\s+/g, " ").trim();
+}
+
 export function prepare(p) {
   const type = p.type === "hdd" ? "storage" : p.type;
-  const short = text(p.shortName);
-  const title = short && !(short.length === 80 && p.title.startsWith(short)) ? short : p.title;
-  const name = title.replace(/^(?:LAP|PC|VGA|MOTHERBOARD)\s+/i, "").replace(/\s+/g, " ");
+  const name = displayName(p.title);
   const brand = text(p.company?.name).replace(/^hp$/i, "HP");
   const part = text(p.partNumber);
   const fields = specifications({ ...p, type });
