@@ -1,0 +1,31 @@
+/* Right-to-left layout for the Arabic pages under /ar/. Loaded by the server for Arabic only. */
+:root { font-family: Inter, "Segoe UI", Tahoma, "Noto Naskh Arabic", Arial, sans-serif; letter-spacing: 0 }
+body { text-align: right }
+.lang-toggle { font-weight: 630; padding: 6px 12px; border: 1px solid var(--line); border-radius: 50px; white-space: nowrap; margin-inline-start: 14px }
+.bar .lang-toggle { flex: none }
+/* Product names, part numbers and specifications stay left-to-right inside the Arabic page. */
+.part, .item strong, .products td.summary, .info h1, .info .identifier, .specs dd, .comparison td, .comparison th a,
+.seo-product-summary h1, .seo-product-summary dd, .crumbs span, [role=search] input { unicode-bidi: plaintext }
+.part { direction: ltr }
+.menus { padding-left: 0; border-left: 0; padding-right: 2.8vw; border-right: 1px solid #c7d0de }
+.heading .sheet-link { margin-left: 24px; margin-right: auto }
+.menu { left: auto; right: -18px }
+#brands-menu { left: auto }
+.collections { margin-left: 0; margin-right: auto }
+.collections a + a { border-left: 0; padding-left: 0; border-right: 1px solid #c7d0de; padding-right: 2vw; margin-left: 0; margin-right: calc(2vw - 10px) }
+.bar > .header-search { margin-left: 0; margin-right: auto }
+.bar > .header-search + .collections { margin-right: 0 }
+.contact-details { text-align: right }
+.sort select { padding-right: 14px; padding-left: 40px }
+.sort .icon { right: auto; left: 14px }
+table { text-align: right }
+.products th:first-child { border-radius: 0 7px 7px 0; padding-left: 0; padding-right: 23px }
+.actions { border-left: 0; padding-left: 0; border-right: 1px solid var(--line); padding-right: 9px }
+footer .brand { margin-right: 0; margin-left: auto }
+.crumbs .icon, .pages .icon, .primary .icon.arrow { transform: scaleX(-1) }
+.mobile-label { margin-right: 0; margin-left: 6px }
+@media (max-width: 900px) {
+  .menus { padding-right: 22px }
+  #brands-menu, .menu { left: var(--gutter); right: auto }
+  .collections a + a { margin-right: 14px; padding-right: 14px; margin-left: 0; padding-left: 0 }
+}

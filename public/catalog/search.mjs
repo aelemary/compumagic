@@ -11,6 +11,25 @@ const synonyms = {
   harddrive: ["hard drive", "hard disk"], harddisk: ["hard drive", "hard disk"], mainboard: ["motherboard"], mobo: ["motherboard"]
 };
 
+// Arabic search words (and common Arabic spellings of brands) mapped to the English words used in product data.
+const arabic = {
+  لابتوب: ["laptop"], لاب: ["laptop"], لابتوبات: ["laptop"], كمبيوتر: ["desktop", "pc"], كمبيوترات: ["desktop", "pc"], حاسوب: ["desktop", "pc"],
+  شاشة: ["monitor"], شاشات: ["monitor"], كارت: ["gpu", "graphics"], "كارت شاشة": ["gpu", "graphics"], كروت: ["gpu", "graphics"],
+  معالج: ["processor", "cpu"], معالجات: ["processor", "cpu"], رام: ["ram", "memory"], رامات: ["ram", "memory"], ذاكرة: ["ram", "memory"],
+  هارد: ["hard drive", "hdd", "ssd"], تخزين: ["storage", "ssd"], سيرفر: ["server"], طابعة: ["printer"], طابعات: ["printer"],
+  "لوحة": ["motherboard"], ماذربورد: ["motherboard"], مازربورد: ["motherboard"], باور: ["power"], "مصدر": ["power"],
+  ديل: ["dell"], اتش: ["hp"], إتش: ["hp"], لينوفو: ["lenovo"], ايسر: ["acer"], أيسر: ["acer"], اسوس: ["asus"], أسوس: ["asus"], ايسوس: ["asus"],
+  سامسونج: ["samsung"], سامسونغ: ["samsung"], كينجستون: ["kingston"], كينغستون: ["kingston"], انتل: ["intel"], إنتل: ["intel"],
+  امد: ["amd"], سانديسك: ["sandisk"], ويسترن: ["western digital"]
+};
+
+// Arabic spellings vary (ة/ه, أ/ا, ى/ي) and the article "ال" is often attached; reduce a word to a comparable form.
+function arabicForm(word) {
+  return word.replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/^ال(?=..)/, "");
+}
+const arabicLookup = new Map(Object.entries(arabic).map(([key, value]) => [arabicForm(key), value]));
+const hasArabic = word => /[\u0600-\u06FF]/.test(word);
+
 function editDistanceAtMost(a, b, limit) {
   if (Math.abs(a.length - b.length) > limit) return false;
   let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -31,6 +50,12 @@ function wordsOf(product) {
 }
 
 function tokenMatches(product, word) {
+  if (hasArabic(word)) {
+    // Arabic words are looked up in the table, and also matched directly in case product data holds Arabic.
+    const english = arabicLookup.get(arabicForm(word));
+    if (product.search.includes(word)) return true;
+    return Boolean(english) && english.some(form => product.search.includes(form));
+  }
   const stem = word.length > 3 && word.endsWith("s") ? word.slice(0, -1) : word;
   const forms = [word, stem, ...(synonyms[word] || []), ...(synonyms[stem] || [])];
   if (forms.some(form => product.search.includes(form))) return true;

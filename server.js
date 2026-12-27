@@ -1677,7 +1677,59 @@ function specRows(product, limit = 30) {
     .slice(0, limit);
 }
 
-async function serveProductPage(req, res, searchParams, pathname = "/product.html") {
+// Arabic site: the same pages served under /ar/, so each language has its own addresses.
+const AR_PAGES = {
+  "/": ["كمبيو ماجيك | معدات وقطع تقنية المعلومات للشركات في مصر | Compu Magic", "كتالوج معدات تقنية المعلومات للشركات والموزعين والمؤسسات في مصر. قارن المواصفات وأرقام القطع والشركات المصنعة لدى كمبيو ماجيك."],
+  "/index.html": null,
+  "/category.html": ["المنتجات | كمبيو ماجيك | Compu Magic", "تصفح معدات تقنية المعلومات حسب القسم والشركة المصنعة ورقم القطعة للمشتريات في مصر. تواصل مع كمبيو ماجيك بخصوص احتياجاتك."],
+  "/contact.html": ["استفسارات مشتريات تقنية المعلومات | كمبيو ماجيك مصر | Compu Magic", "تواصل مع كمبيو ماجيك بخصوص توريد معدات تقنية المعلومات للشركات والكميات الكبيرة وتوافر المنتجات في مصر."],
+};
+AR_PAGES["/index.html"] = AR_PAGES["/"];
+
+function arabicPath(pathname) {
+  return pathname === "/" ? "/ar/" : `/ar${pathname}`;
+}
+
+// Adds the language alternates (and, for Arabic, direction, title and canonical) to a served page.
+function localizeHtml(html, { arabic, pathname, origin }) {
+  if (/<meta name="robots" content="noindex/.test(html)) {
+    return arabic ? html.replace('<html lang="en">', '<html lang="ar" dir="rtl">') : html;
+  }
+  const canonical = html.match(/<link rel="canonical" href="([^"]*)">/);
+  let canonicalPath = pathname === "/index.html" ? "/" : pathname;
+  if (canonical) {
+    try { canonicalPath = new URL(canonical[1], origin).pathname; } catch { /* keep the request path */ }
+  }
+  const english = `${origin}${canonicalPath}`;
+  const arabicUrl = `${origin}${arabicPath(canonicalPath)}`;
+  const alternates = [
+    `<link rel="alternate" hreflang="en" href="${escapeHtml(english)}">`,
+    `<link rel="alternate" hreflang="ar" href="${escapeHtml(arabicUrl)}">`,
+    `<link rel="alternate" hreflang="x-default" href="${escapeHtml(english)}">`,
+  ];
+  if (!arabic) return html.replace("</head>", () => `    ${alternates.join("\n    ")}\n  </head>`);
+
+  const page = AR_PAGES[pathname];
+  const suffixed = (value) => value.replace(/ \| Compu Magic(?= \||$)/g, " | كمبيو ماجيك | Compu Magic");
+  let out = html.replace('<html lang="en">', '<html lang="ar" dir="rtl">');
+  if (page) {
+    out = out
+      .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(page[0])}</title>`)
+      .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${escapeHtml(page[1])}">`)
+      .replace(/<meta property="og:title" content="[^"]*">/, () => `<meta property="og:title" content="${escapeHtml(page[0])}">`)
+      .replace(/<meta property="og:description" content="[^"]*">/, () => `<meta property="og:description" content="${escapeHtml(page[1])}">`);
+  } else {
+    out = out
+      .replace(/<title>([^<]*)<\/title>/, (_, title) => `<title>${suffixed(title)}</title>`)
+      .replace(/<meta property="og:title" content="([^"]*)">/, (_, title) => `<meta property="og:title" content="${suffixed(title)}">`);
+  }
+  return out
+    .replace(/<link rel="canonical" href="[^"]*">/, () => `<link rel="canonical" href="${escapeHtml(arabicUrl)}">`)
+    .replace(/<meta property="og:url" content="[^"]*">/, () => `<meta property="og:url" content="${escapeHtml(arabicUrl)}">`)
+    .replace("</head>", () => `    <link rel="stylesheet" href="/rtl.css?v=1">\n    <meta property="og:locale" content="ar_AR">\n    ${alternates.join("\n    ")}\n  </head>`);
+}
+
+async function serveProductPage(req, res, searchParams, pathname = "/product.html", arabic = false) {
   let id = String(searchParams.get("id") || "").trim();
   const pathMatch = pathname.match(new RegExp(`^/p/(?:.*-)?(${UUID_PATTERN})$`, "i"));
   if (pathMatch) id = pathMatch[1];
@@ -1695,7 +1747,7 @@ async function serveProductPage(req, res, searchParams, pathname = "/product.htm
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "public, max-age=0, must-revalidate",
     });
-    res.end(html);
+    res.end(localizeHtml(html, { arabic, pathname, origin: publicOrigin(req) }));
     return;
   }
 
@@ -1703,7 +1755,7 @@ async function serveProductPage(req, res, searchParams, pathname = "/product.htm
   const productRoute = productPath(product);
   if (pathname === "/product.html") {
     // Old ?id= links go to the canonical address; a differing slug is harmless, the canonical tag covers it.
-    res.writeHead(301, { Location: productRoute, "Cache-Control": "public, max-age=3600, s-maxage=3600" });
+    res.writeHead(301, { Location: (arabic ? "/ar" : "") + productRoute, "Cache-Control": "public, max-age=3600, s-maxage=3600" });
     res.end();
     return;
   }
@@ -1783,7 +1835,7 @@ async function serveProductPage(req, res, searchParams, pathname = "/product.htm
     "Content-Type": "text/html; charset=utf-8",
     "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=3600",
   });
-  res.end(html);
+  res.end(localizeHtml(html, { arabic, pathname: productRoute, origin }));
 }
 
 async function serveSitemap(req, res) {
@@ -1799,8 +1851,14 @@ async function serveSitemap(req, res) {
     ...brands.map((brand) => [`/category.html?brand=${encodeURIComponent(brand)}`, "0.7", "weekly"]),
     ...products.map((product) => [productPath(product), "0.8", "weekly"]),
   ];
-  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-    .map(([url, priority, changefreq]) => `  <url><loc>${escapeXml(origin + url)}</loc><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`)
+  // Every page is listed in English and Arabic, each pointing at the other.
+  const entry = ([url, priority, changefreq], arabic) => {
+    const english = escapeXml(origin + url);
+    const arabicUrl = escapeXml(origin + arabicPath(url.replace(/^\/\?/, "/?")));
+    return `  <url><loc>${arabic ? arabicUrl : english}</loc><xhtml:link rel="alternate" hreflang="en" href="${english}"/><xhtml:link rel="alternate" hreflang="ar" href="${arabicUrl}"/><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`;
+  };
+  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls
+    .flatMap((item) => [entry(item, false), entry(item, true)])
     .join("\n")}\n</urlset>\n`;
   res.writeHead(200, {
     "Content-Type": "application/xml; charset=utf-8",
@@ -1827,7 +1885,7 @@ function serveRobots(req, res) {
   res.end(body);
 }
 
-async function serveStatic(res, pathname) {
+async function serveStatic(res, pathname, arabic = false, origin = "") {
   let filePath = path.join(PUBLIC_DIR, pathname);
   try {
     const stat = await fs.stat(filePath);
@@ -1843,7 +1901,7 @@ async function serveStatic(res, pathname) {
   }
   const ext = path.extname(filePath).toLowerCase();
   const contentType = CONTENT_TYPES[ext] || "application/octet-stream";
-  const content = await fs.readFile(filePath);
+  let content = await fs.readFile(filePath);
   const noIndex = new Set([
     "/admin.html", "/account.html", "/login.html", "/sheet.html",
     "/m/admin.html", "/m/account.html", "/m/login.html",
@@ -1854,6 +1912,9 @@ async function serveStatic(res, pathname) {
     "Cache-Control": ext === ".html" ? "public, max-age=0, must-revalidate" : "public, max-age=86400",
   };
   if (noIndex.has(pathname)) headers["X-Robots-Tag"] = "noindex, nofollow";
+  if (ext === ".html" && !noIndex.has(pathname)) {
+    content = localizeHtml(content.toString("utf8"), { arabic, pathname, origin });
+  }
   res.writeHead(200, headers);
   res.end(content);
 }
@@ -1867,7 +1928,24 @@ const legacyPages = new Map([
 ]);
 
 const server = http.createServer(async (req, res) => {
-  const { pathname, query } = parse(req.url);
+  let { pathname, query } = parse(req.url);
+  let arabic = false;
+  if (pathname === "/ar") {
+    res.writeHead(301, { Location: "/ar/" + (query ? "?" + query : "") });
+    res.end();
+    return;
+  }
+  if (pathname.startsWith("/ar/")) {
+    const rest = pathname.slice(3);
+    // Only pages have Arabic addresses; scripts, images and the API stay where they are.
+    if (rest.startsWith("/api/") || /\.(?!html$)[a-z0-9]+$/i.test(rest)) {
+      res.writeHead(302, { Location: rest + (query ? "?" + query : "") });
+      res.end();
+      return;
+    }
+    arabic = true;
+    pathname = rest;
+  }
   const searchParams = new URLSearchParams(query || "");
   if (pathname === "/robots.txt") {
     serveRobots(req, res);
@@ -1884,7 +1962,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (pathname === "/product.html" || pathname.startsWith("/p/")) {
     try {
-      await serveProductPage(req, res, searchParams, pathname);
+      await serveProductPage(req, res, searchParams, pathname, arabic);
     } catch (error) {
       console.error("Failed to render product SEO", error.message);
       sendText(res, 500, "Product page temporarily unavailable");
@@ -1892,7 +1970,8 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (legacyPages.has(pathname)) {
-    res.writeHead(302, { Location: legacyPages.get(pathname) + (query ? "?" + query : "") });
+    const target = legacyPages.get(pathname);
+    res.writeHead(302, { Location: (arabic ? arabicPath(target) : target) + (query ? "?" + query : "") });
     res.end();
     return;
   }
@@ -1906,7 +1985,7 @@ const server = http.createServer(async (req, res) => {
   }
   try {
     const normalized = pathname === "/" ? "/" : path.normalize(pathname).replace(/^(\.\.[/\\])+/, "");
-    await serveStatic(res, normalized);
+    await serveStatic(res, normalized, arabic, publicOrigin(req));
   } catch (error) {
     if (error.code === "ENOENT") {
       sendText(res, 404, "Not Found");
