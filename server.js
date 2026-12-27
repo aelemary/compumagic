@@ -1614,7 +1614,13 @@ function concise(value, limit) {
 
 const UUID_PATTERN = "[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}";
 
+// Full product name exactly as stored (matches the stock list); never shortened for display.
 function cleanProductName(product) {
+  return String(product.title || product.shortName || "").replace(/\s+/g, " ").trim();
+}
+
+// Name used only to build URL slugs. Kept unchanged so existing /p/ links keep resolving to the same slug.
+function slugName(product) {
   const preferred = product.shortName && !(product.shortName.length === 80 && product.title.startsWith(product.shortName))
     ? product.shortName
     : product.title;
@@ -1628,7 +1634,7 @@ function cleanProductName(product) {
 
 function productSlug(product) {
   const brand = product.company?.name || "";
-  const name = cleanProductName(product);
+  const name = slugName(product);
   const nameHasBrand = brand && name.toLowerCase().includes(brand.toLowerCase());
   const words = [product.partNumber, nameHasBrand ? "" : brand, name]
     .filter(Boolean)

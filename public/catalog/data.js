@@ -93,9 +93,8 @@ export function groupOf(type, title) {
 
 export function prepare(p) {
   const type = p.type === "hdd" ? "storage" : p.type;
-  const short = text(p.shortName);
-  const title = short && !(short.length === 80 && p.title.startsWith(short)) ? short : p.title;
-  const name = title.replace(/^(?:LAP|PC|VGA|MOTHERBOARD)\s+/i, "").replace(/\s+/g, " ");
+  // Always show the full name exactly as in the stock list, never a shortened one.
+  const name = text(p.title).replace(/\s+/g, " ");
   const brand = text(p.company?.name).replace(/^hp$/i, "HP");
   const part = text(p.partNumber);
   const fields = specifications({ ...p, type });

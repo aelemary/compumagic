@@ -85,7 +85,7 @@ function createProductTile(product) {
       window.catalogPlaceholder(category.label),
     { width: 300, height: 225, quality: 60 }
   );
-  const displayTitle = product.shortName || product.title;
+  const displayTitle = product.title || product.shortName;
   const price = product.price ? `<p class="mobile-summary">${Number(product.price).toLocaleString()}</p>` : "";
   card.innerHTML = `
     <img class="mobile-thumb" src="${escapeHtml(image)}" alt="${escapeHtml(product.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />

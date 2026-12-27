@@ -55,7 +55,7 @@ function createProductTile(product) {
       window.catalogPlaceholder(category.label),
     { width: 300, height: 225, quality: 60 }
   );
-  const displayTitle = product.shortName || product.title;
+  const displayTitle = product.title || product.shortName;
   card.innerHTML = `
     <img class="mobile-thumb" src="${escapeHtml(image)}" alt="${escapeHtml(product.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
     <div class="mobile-content">
