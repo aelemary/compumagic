@@ -1,8 +1,6 @@
 /* Right-to-left layout for the Arabic pages under /ar/. Loaded by the server for Arabic only. */
 :root { font-family: Inter, "Segoe UI", Tahoma, "Noto Naskh Arabic", Arial, sans-serif; letter-spacing: 0 }
 body { text-align: right }
-.lang-toggle { font-weight: 630; padding: 6px 12px; border: 1px solid var(--line); border-radius: 50px; white-space: nowrap; margin-inline-start: 14px }
-.bar .lang-toggle { flex: none }
 /* Product names, part numbers and specifications stay left-to-right inside the Arabic page. */
 .part, .item strong, .products td.summary, .info h1, .info .identifier, .specs dd, .comparison td, .comparison th a,
 .seo-product-summary h1, .seo-product-summary dd, .crumbs span, [role=search] input { unicode-bidi: plaintext }

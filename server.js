@@ -1738,7 +1738,7 @@ function localizeHtml(html, { arabic, pathname, origin }) {
   return out
     .replace(/<link rel="canonical" href="[^"]*">/, () => `<link rel="canonical" href="${escapeHtml(arabicUrl)}">`)
     .replace(/<meta property="og:url" content="[^"]*">/, () => `<meta property="og:url" content="${escapeHtml(arabicUrl)}">`)
-    .replace("</head>", () => `    <link rel="stylesheet" href="/rtl.css?v=1">\n    <meta property="og:locale" content="ar_AR">\n    ${alternates.join("\n    ")}\n  </head>`);
+    .replace("</head>", () => `    <link rel="stylesheet" href="/rtl.css?v=2">\n    <meta property="og:locale" content="ar_AR">\n    ${alternates.join("\n    ")}\n  </head>`);
 }
 
 async function serveProductPage(req, res, searchParams, pathname = "/product.html", arabic = false) {

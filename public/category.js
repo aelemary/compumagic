@@ -1,4 +1,5 @@
 import { groups, matches } from "./catalog/data.js";
+import { arPath } from "./i18n.js";
 import { action, brandLogo, breadcrumbs, empty, escape, icon, lists, partNumber, photo, productUrl } from "./catalog/ui.js";
 
 const params = new URLSearchParams(location.search);
@@ -142,7 +143,7 @@ export function renderCatalog(root, products, categories, home) {
   panel.onformdata = event => {
     for (const [key, value] of [...event.formData]) if (!value.trim()) event.formData.delete(key);
   };
-  root.querySelector(".sort select").onchange = event => location.assign(urlWith({ sort: event.target.value }));
+  root.querySelector(".sort select").onchange = event => location.assign(arPath(urlWith({ sort: event.target.value })));
 }
 
 export function renderComparison(root, products) {
