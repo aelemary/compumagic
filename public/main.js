@@ -116,7 +116,9 @@ async function load() {
   const brands = [...new Set(products.map(p => p.brand).filter(Boolean))].sort((a, b) => total(b) - total(a) || a.localeCompare(b));
   document.querySelector("#brands-menu").innerHTML = brands.map(name =>
     `<a href="/category.html?brand=${encodeURIComponent(name)}" aria-label="${escape(name)}">${brandLogo(name)}</a>`).join("") || "No brands listed";
-  const active = categories.filter(c => products.some(p => p.type === c.type));
+  const count = c => products.filter(p => p.type === c.type).length;
+  categories.sort((a, b) => count(b) - count(a)); // most products first (stable, so ties keep the default order)
+  const active = categories.filter(c => count(c));
   renderCategories(active);
   if (page === "home" && !active.length) document.querySelector("#categories").hidden = true;
   for (const key of Object.keys(lists)) lists[key] = lists[key].filter(id => products.some(p => p.id === id));
