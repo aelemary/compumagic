@@ -60,7 +60,6 @@ function shell() {
     if (event.target.matches?.('#results img')) event.target.outerHTML = icon("image");
   }, true);
   updateCounts();
-  renderCategories(categories);
 }
 
 function updateCounts() {
