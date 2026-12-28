@@ -103,6 +103,8 @@ function translateNode(root) {
     return;
   }
   if (root.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(root.tagName)) return;
+  // The toggle must keep pointing at the other language.
+  if (root.classList.contains("lang-toggle")) return;
   for (const name of attributes) {
     const value = root.getAttribute(name);
     if (value) {
