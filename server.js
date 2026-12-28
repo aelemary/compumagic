@@ -915,6 +915,7 @@ function mapProduct(record, type) {
     description: record.description || "",
     images: Array.isArray(record.images) ? record.images : record.images ? [record.images] : [],
     warranty: record.warranty != null ? Number(record.warranty) : 0,
+    inStock: record.in_stock !== false,
     specs: mergedSpecs,
     specsRaw,
     icecatId: icecat?.id ? String(icecat.id) : "",
@@ -1042,9 +1043,13 @@ function buildProductSelect(type) {
   return fields.join(",");
 }
 
-async function fetchProducts({ ids = [], category = "", companyId = "" } = {}) {
+async function fetchProducts({ ids = [], category = "", companyId = "", includeOutOfStock = false } = {}) {
   const normalizedCategory = normalizeProductType(category);
   const params = { select: "*,brands(*)", order: "title.asc" };
+  // Out-of-stock rows stay in the table as a record but are never shown publicly.
+  if (!includeOutOfStock) {
+    params.in_stock = "eq.true";
+  }
   if (ids.length) {
     params.id = `in.(${ids.join(",")})`;
   }
@@ -1295,7 +1300,7 @@ async function handleApi(req, res, pathname, searchParams) {
           return;
         }
         if (method === "GET" && slug) {
-          const products = await fetchProducts({ ids: [slug], category: forcedCategory });
+          const products = await fetchProducts({ ids: [slug], category: forcedCategory, includeOutOfStock: session?.role === "admin" });
           const record = products?.[0];
           if (!record) {
             reply(404, { error: "Product not found" });
@@ -1313,10 +1318,12 @@ async function handleApi(req, res, pathname, searchParams) {
             searchParams.get("category") || searchParams.get("type") || forcedCategory
           );
           const companyId = searchParams.get("companyId") || "";
+          const isAdmin = session?.role === "admin";
           const products = await fetchProducts({
             ids: idsRaw,
             category,
             companyId,
+            includeOutOfStock: isAdmin,
           });
           const results = await filterProducts(products, {
             search: searchParams.get("search") || "",
@@ -1324,7 +1331,11 @@ async function handleApi(req, res, pathname, searchParams) {
             category,
             ids: idsRaw.length ? idsRaw : null,
           });
-          reply(200, results, { "Cache-Control": "public, max-age=0, s-maxage=60, stale-while-revalidate=600" });
+          reply(200, results, {
+            "Cache-Control": isAdmin
+              ? "private, no-store"
+              : "public, max-age=0, s-maxage=60, stale-while-revalidate=600",
+          });
           return;
         }
         if (method === "POST") {
@@ -1391,12 +1402,13 @@ async function handleApi(req, res, pathname, searchParams) {
             price: body.price != null ? Number(body.price) : undefined,
             description: body.description,
             warranty: body.warranty != null ? Number(body.warranty) : undefined,
+            in_stock: typeof body.inStock === "boolean" ? body.inStock : undefined,
             images: Array.isArray(body.images)
               ? body.images.filter(Boolean)
               : typeof body.images === "string" && body.images
               ? body.images.split(/[\n,]+/).map((item) => item.trim()).filter(Boolean)
               : undefined,
-            specs_raw: Object.keys(body).every(key => key === "partNumber")
+            specs_raw: Object.keys(body).every(key => key === "partNumber" || key === "inStock")
               ? undefined
               : buildSpecsPayload(body, current[0].specs_raw || {}),
           };

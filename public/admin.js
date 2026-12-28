@@ -374,6 +374,7 @@ function renderCatalog() {
       <td>${typeLabel}</td>
       <td>
         <button class="link-button" data-edit-product="${product.id}">Edit</button>
+        <button class="link-button" data-toggle-stock="${product.id}" data-in-stock="${product.inStock === false ? "0" : "1"}">${product.inStock === false ? "Back in stock" : "Mark out of stock"}</button>
         <button class="link-button" data-delete-product="${product.id}">Remove</button>
       </td>
     `;
@@ -382,6 +383,12 @@ function renderCatalog() {
         part.className = "field-hint";
         part.textContent = "Part number: " + product.partNumber;
         row.cells[0].append(part);
+      }
+      if (product.inStock === false) {
+        const flag = document.createElement("div");
+        flag.className = "field-hint";
+        flag.textContent = "Out of stock (hidden from the site)";
+        row.cells[0].append(flag);
       }
       fragment.appendChild(row);
     });
@@ -465,6 +472,25 @@ async function deleteCompany(companyId) {
   } catch (error) {
     console.error(error);
     showStatus("company-status", "Could not delete brand. Please try again.", "error");
+  }
+}
+
+async function toggleStock(productId) {
+  const product = state.products.find((item) => item.id === productId);
+  if (!product) return;
+  const inStock = product.inStock === false;
+  try {
+    await fetchJSON(`${API_BASE}/products/${encodeURIComponent(productId)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ inStock }),
+    });
+    product.inStock = inStock;
+    renderCatalog();
+    showStatus("product-status", inStock ? "Back in stock; visible on the site." : "Marked out of stock; hidden from the site.");
+  } catch (error) {
+    console.error(error);
+    showStatus("product-status", "Could not update stock.", "error");
   }
 }
 
@@ -838,6 +864,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const editButton = event.target.closest("button[data-edit-product]");
       if (editButton) {
         startEditingProduct(editButton.dataset.editProduct);
+        return;
+      }
+      const stockButton = event.target.closest("button[data-toggle-stock]");
+      if (stockButton) {
+        toggleStock(stockButton.dataset.toggleStock);
         return;
       }
       const deleteButton = event.target.closest("button[data-delete-product]");
